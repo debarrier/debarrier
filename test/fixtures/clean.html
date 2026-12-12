@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clean page</title>
+<style>
+  body { font: 16px system-ui, sans-serif; padding: 24px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 8px; top: 8px; }
+  :focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<nav aria-label="Main"><a href="#">Services</a> <a href="#">Contact</a></nav>
+<main id="main">
+  <h1>Pay a parking ticket</h1>
+  <button type="button" aria-label="Help"><svg aria-hidden="true" width="16" height="16"><circle cx="8" cy="8" r="7"/></svg></button>
+  <button type="button" aria-expanded="false">Show fees</button>
+  <label for="citation">Citation number</label>
+  <input id="citation">
+  <button type="submit">Continue to payment</button>
+</main>
+</body>
+</html>

@@ -12,7 +12,7 @@ See [decision 0001](decisions/0001-checks-without-ai.md).
 
 ## Next: tab-walk in real use
 
-- [ ] Tests that run tab-walk on the demo page and expect the planted barriers
+- [x] Tests that run tab-walk on the demo page and expect the planted barriers
 - [ ] Shift+Tab walk, to find traps that only work in one direction
 - [ ] Phone viewport in the same run
 - [ ] HTML report with the screenshots inline

@@ -1,0 +1,62 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { chromium, type Browser, type BrowserContext } from 'playwright';
+import { tabWalk, type WalkResult } from '../dist/tab-walk/walk.js';
+
+let browser: Browser;
+let context: BrowserContext;
+
+before(async () => {
+  // DEBARRIER_CDP runs the tests in an already open Chrome, e.g. http://127.0.0.1:9222
+  const cdp = process.env.DEBARRIER_CDP;
+  browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch();
+  context = cdp ? browser.contexts()[0] : await browser.newContext();
+});
+
+after(async () => {
+  await browser.close();
+});
+
+async function walk(file: string): Promise<WalkResult> {
+  const page = await context.newPage();
+  try {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(pathToFileURL(resolve(file)).href);
+    return await tabWalk(page, { maxStops: 50, outDir: await mkdtemp(join(tmpdir(), 'debarrier-')) });
+  } finally {
+    await page.close();
+  }
+}
+
+const summary = (r: WalkResult) =>
+  r.issues.map((i) => `${i.level} ${i.kind} ${i.message.match(/"([^"]*)"/)?.[1] ?? ''}`.trim()).sort();
+
+test('demo site: finds every planted barrier and nothing else', async () => {
+  const r = await walk('examples/demo-site/index.html');
+  assert.equal(r.endedBy, 'trap');
+  assert.deepEqual(summary(r), [
+    'error focus-not-visible Search',
+    'error focus-not-visible Search the site',
+    'error focus-off-screen Skip to main content',
+    'error keyboard-trap',
+    'error no-name',
+    'error not-reachable Show fees ▸',
+    'warning focus-weak Contact',
+    'warning focus-weak Payments',
+    'warning focus-weak Services',
+  ]);
+});
+
+test('clean page: no issues and focus wraps back to the start', async () => {
+  const r = await walk('test/fixtures/clean.html');
+  assert.deepEqual(summary(r), []);
+  assert.equal(r.endedBy, 'wrapped');
+  assert.deepEqual(
+    r.stops.map((s) => s.name),
+    ['Skip to main content', 'Services', 'Contact', 'Help', 'Show fees', 'Citation number', 'Continue to payment'],
+  );
+});

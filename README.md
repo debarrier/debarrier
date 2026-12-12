@@ -46,6 +46,7 @@ by the full tab order. The exit code is 1 when there are errors, so it can fail 
 - [How it works](docs/how-it-works.md)
 - [Decisions](docs/decisions/)
 - [Roadmap](docs/roadmap.md)
+- [Development](docs/development.md)
 
 ## Status
 

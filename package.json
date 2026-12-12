@@ -14,7 +14,8 @@
   "scripts": {
     "build": "tsc -p .",
     "dev": "tsx src/cli/index.ts",
-    "typecheck": "tsc -p . --noEmit"
+    "typecheck": "tsc -p . --noEmit",
+    "test": "tsc -p . && node --import tsx --test test/*.test.ts"
   },
   "keywords": [
     "accessibility",
