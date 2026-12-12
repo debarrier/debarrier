@@ -5,7 +5,7 @@ Finds keyboard and screen-reader barriers by using a page the way a keyboard use
 `debarrier tab-walk` presses Tab through a page and reports:
 
 - interactive elements without an accessible name
-- focus that is invisible, faint or off screen
+- focus that is invisible, faint, off screen or covered by something else
 - keyboard traps
 - controls that Tab never reaches
 
@@ -32,7 +32,7 @@ debarrier tab-walk examples/demo-site/index.html --out report
 ```
 
 ```
-10 tab stops, 6 errors, 3 warnings. Report: report/report.md
+12 tab stops, 8 errors, 3 warnings. Report: report/report.md
 ```
 
 The report lists each issue with the WCAG criterion, the element and a screenshot, followed

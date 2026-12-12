@@ -23,8 +23,9 @@ The report on the demo page starts like this:
 | 2 | warning | Weak focus indicator | 2.4.13 | Focus indicator on link "Services" has little contrast. |
 | 5 | error | Focus not visible | 2.4.7 | No visible focus indicator on searchbox "Search the site". |
 | 7 | error | No accessible name | 4.1.2 | button has no accessible name. |
-| 9 | error | Keyboard trap | 2.1.2 | Focus cycles between 2 element(s) and never moves on. |
-| 10 | error | Not reachable with Tab | 2.1.1 | div[role=button] "Show fees ▸": role="button" but not focusable. |
+| 9 | error | Focus obscured | 2.4.11 | Focused link "Parking rules and fines" is covered by body > div. |
+| 10 | error | Keyboard trap | 2.1.2 | Focus cycles between 2 element(s) and never moves on. |
+| 11 | error | Not reachable with Tab | 2.1.1 | div[role=button] "Show fees ▸": role="button" but not focusable. |
 
 - **error**: fails a WCAG 2.2 level A or AA criterion.
 - **warning**: likely to be a problem for users, or fails a AAA criterion.

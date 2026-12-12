@@ -8,9 +8,10 @@ export interface Stop extends StopInfo {
   index: number;
   focus: FocusDiff | null;
   screenshot?: string;
+  note?: string;
 }
 
-export type IssueKind = 'no-name' | 'focus-not-visible' | 'focus-weak' | 'focus-off-screen' | 'keyboard-trap' | 'not-reachable';
+export type IssueKind = 'no-name' | 'focus-not-visible' | 'focus-weak' | 'focus-off-screen' | 'focus-obscured' | 'keyboard-trap' | 'not-reachable';
 
 export interface Issue {
   kind: IssueKind;
@@ -30,6 +31,16 @@ export interface WalkResult {
 }
 
 const PAD = 8;
+
+async function evaluateSafe<T>(page: Page, fn: () => T): Promise<T> {
+  try {
+    return await page.evaluate(fn);
+  } catch (err) {
+    if (!String(err).includes('Execution context was destroyed')) throw err;
+    await page.waitForLoadState('load');
+    return await page.evaluate(fn);
+  }
+}
 const NAMED_ROLES = new Set(['link', 'button', 'checkbox', 'radio', 'combobox', 'textbox', 'searchbox', 'slider', 'switch', 'tab', 'menuitem']);
 
 async function shotAround(page: Page, rect: StopInfo['rect']): Promise<Buffer | null> {
@@ -53,10 +64,28 @@ export async function tabWalk(page: Page, opts: { maxStops: number; outDir: stri
 
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 
+  let pressTab = true;
   for (let i = 0; i < opts.maxStops; i++) {
-    await page.keyboard.press('Tab');
-    await page.waitForTimeout(150);
-    const info = await page.evaluate(describeActive);
+    if (pressTab) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(150);
+    }
+    pressTab = true;
+    const info = await evaluateSafe(page, describeActive);
+
+    if (info.tag === 'iframe') {
+      // Tab moves through the frame's own content while the iframe stays the active
+      // element of this page. Skip through it; its content is not checked.
+      stops.push({ ...info, index: stops.length, focus: null, note: 'embedded frame, content not checked' });
+      for (let k = 0; k < 200; k++) {
+        await page.keyboard.press('Tab');
+        await page.waitForTimeout(50);
+        if ((await evaluateSafe(page, () => document.activeElement?.tagName)) !== 'IFRAME') break;
+      }
+      await page.waitForTimeout(100);
+      pressTab = false;
+      continue;
+    }
 
     if (info.isBody || (stops.length > 0 && info.id === stops[0].id)) {
       endedBy = 'wrapped';
@@ -83,17 +112,44 @@ export async function tabWalk(page: Page, opts: { maxStops: number; outDir: stri
 
     const stop: Stop = { ...info, index: stops.length, focus: null };
 
-    if (!info.inViewport) {
+    if (info.tag === 'area') {
+      stop.note = 'image map area, focus appearance not checked';
+    } else if (!info.inViewport) {
       issues.push({ kind: 'focus-off-screen', level: 'error', wcag: '2.4.7', message: `Focused element is off screen: ${info.role || info.tag} "${info.name}"`, stop: stop.index, selector: info.selector });
+    } else if (info.rect.width < 4 || info.rect.height < 4) {
+      issues.push({
+        kind: 'focus-off-screen',
+        level: 'error',
+        wcag: '2.4.7',
+        message: `Focused element is too small to see (${Math.round(info.rect.width)}×${Math.round(info.rect.height)}px): ${info.role || info.tag} "${info.name}"`,
+        stop: stop.index,
+        selector: info.selector,
+      });
+    } else if (info.obscuredBy) {
+      const file = `stop-${String(stop.index).padStart(3, '0')}.png`;
+      const shot = await shotAround(page, info.rect);
+      if (shot) {
+        await writeFile(join(opts.outDir, file), shot);
+        stop.screenshot = file;
+      }
+      issues.push({
+        kind: 'focus-obscured',
+        level: 'error',
+        wcag: '2.4.11',
+        message: `Focused ${info.role || info.tag} "${info.name}" is covered by ${info.obscuredBy}.`,
+        stop: stop.index,
+        selector: info.selector,
+        screenshot: stop.screenshot,
+      });
     } else {
       const focused = await shotAround(page, info.rect);
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       await page.waitForTimeout(150);
       const unfocused = await shotAround(page, info.rect);
-      await page.evaluate((sel) => (document.querySelector(sel) as HTMLElement | null)?.focus(), info.selector);
+      await page.evaluate(() => ((window as unknown as { __dbLast?: HTMLElement }).__dbLast)?.focus());
       await page.waitForTimeout(100);
       if (focused && unfocused) {
-        stop.focus = compareFocus(focused, unfocused, info.rect.width, info.rect.height, scale);
+        stop.focus = compareFocus(focused, unfocused, info.perimeter, scale);
         if (stop.focus.visibility !== 'visible') {
           const file = `stop-${String(stop.index).padStart(3, '0')}.png`;
           await writeFile(join(opts.outDir, file), focused);

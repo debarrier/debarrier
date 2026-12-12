@@ -7,7 +7,9 @@ export interface StopInfo {
   name: string;
   selector: string;
   rect: { x: number; y: number; width: number; height: number };
+  perimeter: number;
   inViewport: boolean;
+  obscuredBy: string;
   isBody: boolean;
 }
 
@@ -20,10 +22,11 @@ export interface Candidate {
 }
 
 export function describeActive(): StopInfo {
-  const w = window as unknown as { __dbIds?: WeakMap<Element, number>; __dbNext?: number };
+  const w = window as unknown as { __dbIds?: WeakMap<Element, number>; __dbNext?: number; __dbLast?: Element };
   w.__dbIds ??= new WeakMap();
   w.__dbNext ??= 1;
   const el = document.activeElement ?? document.body;
+  w.__dbLast = el;
   let id = w.__dbIds.get(el);
   if (id === undefined) {
     id = w.__dbNext++;
@@ -32,7 +35,7 @@ export function describeActive(): StopInfo {
 
   const implicitRole = (e: Element): string => {
     const t = e.tagName.toLowerCase();
-    if (t === 'a') return e.hasAttribute('href') ? 'link' : '';
+    if (t === 'a' || t === 'area') return e.hasAttribute('href') ? 'link' : '';
     if (t === 'button') return 'button';
     if (t === 'select') return 'combobox';
     if (t === 'textarea') return 'textbox';
@@ -78,7 +81,7 @@ export function describeActive(): StopInfo {
     if (t === 'INPUT' && ['submit', 'button', 'reset'].includes((e as HTMLInputElement).type)) {
       return (e as HTMLInputElement).value || ((e as HTMLInputElement).type === 'submit' ? 'Submit' : '');
     }
-    if (t === 'INPUT' && (e as HTMLInputElement).type === 'image') return e.getAttribute('alt') ?? '';
+    if ((t === 'INPUT' && (e as HTMLInputElement).type === 'image') || t === 'AREA') return e.getAttribute('alt') ?? '';
     if (!['INPUT', 'SELECT', 'TEXTAREA'].includes(t)) {
       const txt = textOf(e);
       if (txt.trim()) return txt;
@@ -106,7 +109,28 @@ export function describeActive(): StopInfo {
     return parts.join(' > ');
   };
 
-  const r = el.getBoundingClientRect();
+  // <area> has no box of its own; use the image that uses its map
+  let box: Element = el;
+  if (el.tagName === 'AREA') {
+    const map = el.closest('map');
+    const img = map ? document.querySelector(`img[usemap="#${CSS.escape(map.name)}"]`) : null;
+    if (img) box = img;
+  }
+  const r = box.getBoundingClientRect();
+  const inViewport = r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+
+  // A link that wraps has one box per line; the focus outline follows each of them.
+  const perimeter = [...box.getClientRects()].reduce((sum, b) => sum + 2 * (b.width + b.height), 0);
+
+  let obscuredBy = '';
+  if (inViewport && box === el) {
+    const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    const ownLabel = [...((el as HTMLInputElement).labels ?? [])].some((l) => l.contains(top));
+    if (top && top !== el && !el.contains(top) && !top.contains(el) && !ownLabel) {
+      obscuredBy = selectorOf(top);
+    }
+  }
+
   return {
     id,
     tag: el.tagName.toLowerCase(),
@@ -114,7 +138,9 @@ export function describeActive(): StopInfo {
     name: nameOf(el).replace(/\s+/g, ' ').trim().slice(0, 120),
     selector: selectorOf(el),
     rect: { x: r.x, y: r.y, width: r.width, height: r.height },
-    inViewport: r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth,
+    perimeter,
+    inViewport,
+    obscuredBy,
     isBody: el === document.body || el === document.documentElement,
   };
 }

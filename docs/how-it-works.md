@@ -25,7 +25,16 @@ then: look for clickable elements Tab never reached
 3. **Compare focus.** Screenshot the element with 8px around it, call `blur()`, screenshot the
    same area again, then put focus back. The two images are compared pixel by pixel (see
    [focus-visible](checks/focus-visible.md)).
-4. **Record issues** for the stop: missing name, focus not visible or weak, off screen.
+4. **Record issues** for the stop: missing name, focus not visible or weak, off screen,
+   too small, covered by another element.
+
+Two kinds of stops are handled differently:
+
+- **Embedded frames** (`<iframe>`): Tab moves through the frame's own content while the
+  frame stays the focused element of the page. debarrier presses Tab until focus leaves the
+  frame and notes the frame in the tab order. The frame's content is not checked.
+- **Image map areas** (`<area>`): they have no box of their own, so their image is used for
+  position. Their focus appearance is not checked.
 
 ## After the walk
 

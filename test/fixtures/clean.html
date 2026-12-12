@@ -17,9 +17,13 @@
   <h1>Pay a parking ticket</h1>
   <button type="button" aria-label="Help"><svg aria-hidden="true" width="16" height="16"><circle cx="8" cy="8" r="7"/></svg></button>
   <button type="button" aria-expanded="false">Show fees</button>
+  <p style="width: 180px">Questions? Read the <a href="#">frequently asked questions about parking tickets</a> first.</p>
   <label for="citation">Citation number</label>
   <input id="citation">
   <button type="submit">Continue to payment</button>
+  <iframe title="Payment help" srcdoc="<a href='#'>Read the payment help</a>" width="300" height="60"></iframe>
+  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='50'/%3E" width="200" height="50" usemap="#zones" alt="Parking zones">
+  <map name="zones"><area shape="rect" coords="0,0,100,50" href="#north" alt="North zone"></map>
 </main>
 </body>
 </html>

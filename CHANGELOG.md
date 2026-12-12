@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- New check: focus obscured by another element, such as a fixed banner (WCAG 2.4.11).
+- Focused elements smaller than 4px are reported as too small to see.
+- Links that wrap over several lines no longer get a false "focus not visible".
+- Embedded frames no longer look like a keyboard trap; image map areas are no longer
+  reported as off screen.
+- Pages that redirect while loading no longer stop the walk.
+- Focus is put back on the exact element after each screenshot. Pages that repeat the same
+  markup could show a false keyboard trap before.
+
 ## 0.1.0 (2026-12-12)
 
 - `debarrier tab-walk`: walks a page with Tab and reports missing accessible names, focus

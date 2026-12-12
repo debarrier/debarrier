@@ -25,7 +25,7 @@ function contrast(a: number, b: number): number {
 // Compares the element area with and without focus. "none": almost nothing changes
 // (fails 2.4.7, AA). "weak": something changes, but fewer pixels than a third of a 1px
 // outline change with 3:1 contrast. 2.4.13 (AAA) asks for a 2px outline at 3:1.
-export function compareFocus(focused: Buffer, unfocused: Buffer, elWidth: number, elHeight: number, scale: number): FocusDiff {
+export function compareFocus(focused: Buffer, unfocused: Buffer, perimeter: number, scale: number): FocusDiff {
   const a = PNG.sync.read(focused);
   const b = PNG.sync.read(unfocused);
   const w = Math.min(a.width, b.width);
@@ -44,7 +44,7 @@ export function compareFocus(focused: Buffer, unfocused: Buffer, elWidth: number
       if (contrast(la, lb) >= 3) contrastPixels++;
     }
   }
-  const required = Math.max(8, Math.round(2 * (elWidth + elHeight) * scale));
+  const required = Math.max(8, Math.round(perimeter * scale));
   let visibility: FocusVisibility = 'visible';
   if (changedPixels < required / 2) visibility = 'none';
   else if (contrastPixels < required / 3) visibility = 'weak';

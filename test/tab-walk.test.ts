@@ -41,6 +41,8 @@ test('demo site: finds every planted barrier and nothing else', async () => {
   assert.deepEqual(summary(r), [
     'error focus-not-visible Search',
     'error focus-not-visible Search the site',
+    'error focus-obscured Parking rules and fines',
+    'error focus-off-screen OK',
     'error focus-off-screen Skip to main content',
     'error keyboard-trap',
     'error no-name',
@@ -51,12 +53,12 @@ test('demo site: finds every planted barrier and nothing else', async () => {
   ]);
 });
 
-test('clean page: no issues and focus wraps back to the start', async () => {
+test('clean page with a frame and an image map: no issues, focus wraps back to the start', async () => {
   const r = await walk('test/fixtures/clean.html');
   assert.deepEqual(summary(r), []);
   assert.equal(r.endedBy, 'wrapped');
   assert.deepEqual(
     r.stops.map((s) => s.name),
-    ['Skip to main content', 'Services', 'Contact', 'Help', 'Show fees', 'Citation number', 'Continue to payment'],
+    ['Skip to main content', 'Services', 'Contact', 'Help', 'Show fees', 'frequently asked questions about parking tickets', 'Citation number', 'Continue to payment', 'Payment help', 'North zone'],
   );
 });

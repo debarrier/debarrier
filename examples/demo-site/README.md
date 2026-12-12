@@ -10,11 +10,13 @@ The docs use it for examples.
 | No focus indicator | search field and button | [focus-visible](../../docs/checks/focus-visible.md) |
 | Icon button without a name | help button in the header | [no-name](../../docs/checks/no-name.md) |
 | Clickable `div` with a button role | "Show fees" | [not-reachable](../../docs/checks/not-reachable.md) |
+| Fixed banner covers a link | `.cookie-bar` over "Parking rules and fines" | [focus-obscured](../../docs/checks/focus-obscured.md) |
+| Button shrunk to 1×1px | "OK" in the cookie banner | [focus-off-screen](../../docs/checks/focus-off-screen.md) |
 | Tab is captured | citation number field and its "?" button | [keyboard-trap](../../docs/checks/keyboard-trap.md) |
 
 Expected result:
 
 ```sh
 debarrier tab-walk examples/demo-site/index.html
-# 10 tab stops, 6 errors, 3 warnings.
+# 12 tab stops, 8 errors, 3 warnings.
 ```

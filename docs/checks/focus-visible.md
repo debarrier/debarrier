@@ -13,7 +13,8 @@ replacement, or replacing it with something faint, leaves them guessing.
 At each tab stop debarrier takes a screenshot of the element plus 8px around it, removes
 focus, takes a second screenshot of the same area, and compares the two.
 
-- **not visible**: almost no pixels change (fewer than half a 1px outline around the element)
+- **not visible**: almost no pixels change (fewer than half a 1px outline around the element;
+  for a link that wraps over several lines, around each line)
 - **weak**: pixels change, but fewer than a third of a 1px outline change with a contrast of
   at least 3:1 between the focused and unfocused state
 - otherwise **visible**

@@ -50,6 +50,7 @@ async function main() {
     await page.setViewportSize({ width: Number(values.width), height: Number(values.height) });
     const target = /^[a-z]+:\/\//i.test(url) ? url : pathToFileURL(resolve(url)).href;
     await page.goto(target, { waitUntil: 'load' });
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1000);
     const result = await tabWalk(page, { maxStops: Number(values.max), outDir: values.out! });
     await writeFile(join(values.out!, 'report.json'), JSON.stringify(result, null, 2));

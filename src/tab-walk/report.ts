@@ -5,6 +5,7 @@ const TITLES: Record<string, string> = {
   'focus-not-visible': 'Focus not visible',
   'focus-weak': 'Weak focus indicator',
   'focus-off-screen': 'Focus off screen',
+  'focus-obscured': 'Focus obscured',
   'keyboard-trap': 'Keyboard trap',
   'not-reachable': 'Not reachable with Tab',
 };
@@ -25,7 +26,7 @@ export function toMarkdown(r: WalkResult): string {
   }
   lines.push('## Tab order', '', '| Stop | Role | Name | Focus |', '| --- | --- | --- | --- |');
   for (const s of r.stops) {
-    lines.push(`| ${s.index} | ${s.role || s.tag} | ${esc(s.name) || '—'} | ${s.focus?.visibility ?? (s.inViewport ? '' : 'off screen')} |`);
+    lines.push(`| ${s.index} | ${s.role || s.tag} | ${esc(s.name) || '—'} | ${s.note ?? s.focus?.visibility ?? (s.inViewport ? '' : 'off screen')} |`);
   }
   lines.push('');
   return lines.join('\n');
