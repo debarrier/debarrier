@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "If you use debarrier, please cite it as below."
+title: "debarrier: keyboard accessibility checks for web pages"
+authors:
+  - family-names: Teimoori
+    given-names: Mohammad
+license: Apache-2.0

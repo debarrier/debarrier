@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay a parking ticket – City of Riverton</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Demo page with planted barriers. Each one is listed in README.md. -->
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="masthead">
+  <a class="logo" href="#">City of Riverton</a>
+  <nav aria-label="Main">
+    <a class="nav-link" href="#">Services</a>
+    <a class="nav-link" href="#">Payments</a>
+    <a class="nav-link" href="#">Contact</a>
+  </nav>
+  <form class="search" role="search" onsubmit="return false">
+    <input type="search" aria-label="Search the site" placeholder="Search">
+    <button class="search-button" type="submit">Search</button>
+  </form>
+  <button class="help-button" type="button">
+    <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="17" text-anchor="middle" font-size="14" fill="currentColor">?</text></svg>
+  </button>
+</header>
+
+<main id="main">
+  <h1>Pay a parking ticket</h1>
+
+  <div class="fees">
+    <div role="button" class="fees-toggle" onclick="document.getElementById('fees').hidden = !document.getElementById('fees').hidden">Show fees ▸</div>
+    <ul id="fees" hidden>
+      <li>Expired meter: $35</li>
+      <li>No parking zone: $60</li>
+    </ul>
+  </div>
+
+  <form class="pay" onsubmit="return false">
+    <label for="citation">Citation number</label>
+    <div class="row">
+      <input id="citation" name="citation" inputmode="numeric">
+      <button type="button" class="hint" aria-label="Where to find the citation number">?</button>
+    </div>
+    <label for="plate">License plate</label>
+    <input id="plate" name="plate">
+    <button type="submit" class="pay-button">Continue to payment</button>
+  </form>
+</main>
+
+<script>
+  // Planted keyboard trap: Tab never leaves the citation field and its hint button.
+  const citation = document.getElementById('citation');
+  const hint = document.querySelector('.hint');
+  for (const el of [citation, hint]) {
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      e.preventDefault();
+      (document.activeElement === citation ? hint : citation).focus();
+    });
+  }
+</script>
+</body>
+</html>

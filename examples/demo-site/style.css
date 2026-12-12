@@ -1,0 +1,29 @@
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1b1b1b; }
+
+/* Barrier: the skip link never moves on screen, even when focused. */
+.skip { position: absolute; left: -9999px; }
+
+.masthead { display: flex; gap: 24px; align-items: center; padding: 12px 24px; background: #1d4e5f; color: #fff; }
+.logo { color: #fff; font-weight: 700; text-decoration: none; }
+nav { display: flex; gap: 16px; }
+.nav-link { color: #fff; text-decoration: none; padding: 4px 6px; border-radius: 4px; }
+
+/* Barrier: a faint glow replaces the focus outline. */
+.nav-link:focus { outline: none; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15); }
+
+.search { display: flex; margin-left: auto; }
+.search input { padding: 6px 8px; border: 0; border-radius: 4px 0 0 4px; }
+.search-button { padding: 6px 12px; border: 0; border-radius: 0 4px 4px 0; background: #e8eef0; }
+
+/* Barrier: no focus indicator at all. */
+.search-button:focus, .search input:focus { outline: none; }
+
+.help-button { background: none; border: 0; color: #fff; padding: 4px; }
+
+main { max-width: 640px; padding: 24px; }
+.fees-toggle { color: #1d4e5f; cursor: pointer; text-decoration: underline; margin-bottom: 16px; }
+.pay { display: grid; gap: 8px; max-width: 320px; }
+.row { display: flex; gap: 8px; }
+.row input { flex: 1; }
+input { padding: 6px 8px; border: 1px solid #767676; border-radius: 4px; }
+.pay-button { padding: 8px 12px; background: #1d4e5f; color: #fff; border: 0; border-radius: 4px; }

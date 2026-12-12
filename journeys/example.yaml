@@ -1,0 +1,5 @@
+# A journey is a goal a person must be able to complete.
+name: pay-parking-ticket
+url: http://localhost:3000
+goal: Pay a parking ticket with citation number 12345 and reach the confirmation page.
+modes: [keyboard, screen-reader]

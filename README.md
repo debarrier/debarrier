@@ -1,0 +1,56 @@
+# debarrier
+
+Finds keyboard and screen-reader barriers by using a page the way a keyboard user does.
+
+`debarrier tab-walk` presses Tab through a page and reports:
+
+- interactive elements without an accessible name
+- focus that is invisible, faint or off screen
+- keyboard traps
+- controls that Tab never reaches
+
+It compares screenshots of each element with and without focus, so it catches focus styles
+that rule-based checkers pass.
+
+## Install
+
+Not on npm yet. From a clone, with Node 20 or later:
+
+```sh
+npm install
+npx playwright install chromium
+npm run build
+npm link
+```
+
+## Example
+
+The repository has a demo page with planted barriers:
+
+```sh
+debarrier tab-walk examples/demo-site/index.html --out report
+```
+
+```
+10 tab stops, 6 errors, 3 warnings. Report: report/report.md
+```
+
+The report lists each issue with the WCAG criterion, the element and a screenshot, followed
+by the full tab order. The exit code is 1 when there are errors, so it can fail a CI job.
+
+## Docs
+
+- [Getting started](docs/getting-started.md)
+- [Command line](docs/cli.md)
+- [Checks](docs/checks/): what each check finds, how, and its limits
+- [How it works](docs/how-it-works.md)
+- [Decisions](docs/decisions/)
+- [Roadmap](docs/roadmap.md)
+
+## Status
+
+Early. `tab-walk` works on single pages. Recorded user journeys are next; see the roadmap.
+
+## License
+
+Apache-2.0

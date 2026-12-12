@@ -1,0 +1,7 @@
+# Changelog
+
+## Unreleased
+
+- `debarrier tab-walk`: walks a page with Tab and reports missing accessible names, focus
+  that is not visible, weak or off screen, keyboard traps, and controls Tab cannot reach.
+- Demo page with planted barriers in `examples/demo-site`.
