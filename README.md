@@ -14,14 +14,14 @@ that rule-based checkers pass.
 
 ## Install
 
-Not on npm yet. From a clone, with Node 20 or later:
+Node 20 or later.
 
 ```sh
-npm install
+npm install -g debarrier
 npx playwright install chromium
-npm run build
-npm link
 ```
+
+Or without installing: `npx debarrier tab-walk <url>`.
 
 ## Example
 

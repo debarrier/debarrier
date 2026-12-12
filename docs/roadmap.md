@@ -17,7 +17,8 @@ See [decision 0001](decisions/0001-checks-without-ai.md).
 - [ ] Phone viewport in the same run
 - [ ] HTML report with the screenshots inline
 - [ ] GitHub Action that runs tab-walk and uploads the report
-- [ ] First release `0.1.0` on npm, with a Zenodo DOI
+- [x] First release `0.1.0` on npm
+- [ ] Zenodo DOI for releases
 
 ## Then: journeys
 

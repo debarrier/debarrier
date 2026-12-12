@@ -1,6 +1,6 @@
 {
   "name": "debarrier",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Finds keyboard and screen-reader barriers by using a page the way a keyboard user does.",
   "type": "module",
   "license": "Apache-2.0",
@@ -15,16 +15,18 @@
     "build": "tsc -p .",
     "dev": "tsx src/cli/index.ts",
     "typecheck": "tsc -p . --noEmit",
-    "test": "tsc -p . && node --import tsx --test test/*.test.ts"
+    "test": "tsc -p . && node --import tsx --test test/*.test.ts",
+    "prepublishOnly": "npm test"
   },
   "keywords": [
     "accessibility",
     "a11y",
     "wcag",
-    "agent",
+    "keyboard",
+    "focus",
     "screen-reader",
     "playwright",
-    "mcp"
+    "testing"
   ],
   "devDependencies": {
     "@types/node": "^26.6.5",
@@ -41,7 +43,8 @@
     "dist",
     "README.md",
     "LICENSE",
-    "CITATION.cff"
+    "CITATION.cff",
+    "CHANGELOG.md"
   ],
   "repository": {
     "type": "git",
