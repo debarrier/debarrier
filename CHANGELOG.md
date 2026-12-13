@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.0 (2026-12-13)
+
 - `report.html`: one file with the issues, their screenshots and the tab order.
 - GitHub Action: runs tab-walk on one or more pages, shows the issues on the job page,
   uploads the reports and fails the job on errors.
