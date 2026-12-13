@@ -31,3 +31,24 @@ DEBARRIER_CDP=http://127.0.0.1:9222 npm test
 ## Each change
 
 Code, the matching page in `docs/`, and a line in `CHANGELOG.md` go in the same commit.
+
+## Website
+
+The site at debarrier.dev is built from `docs/` with [VitePress](https://vitepress.dev).
+The pages are the same Markdown files you read on GitHub; the home page is
+`docs/.vitepress/theme/Home.vue`.
+
+```sh
+npm run docs:dev      # local server with reload
+npm run docs:build    # static site in docs/.vitepress/dist
+```
+
+The build also copies `examples/demo-site/` to `/demo/`, so the demo page can be walked
+online. Links in the docs that point outside `docs/` go to the same file on GitHub.
+
+Before a change to the site's styles, run tab-walk on it:
+
+```sh
+npm run docs:build && npx vitepress preview docs --port 4178
+debarrier tab-walk http://localhost:4178/
+```

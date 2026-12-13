@@ -16,7 +16,10 @@
     "dev": "tsx src/cli/index.ts",
     "typecheck": "tsc -p . --noEmit",
     "test": "tsc -p . && node --import tsx --test test/*.test.ts",
-    "prepublishOnly": "npm test"
+    "prepublishOnly": "npm test",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
   },
   "keywords": [
     "accessibility",
@@ -32,7 +35,8 @@
     "@types/node": "^26.6.5",
     "@types/pngjs": "^6.0.5",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitepress": "^1.6.4"
   },
   "dependencies": {
     "@axe-core/playwright": "^4.14.0",

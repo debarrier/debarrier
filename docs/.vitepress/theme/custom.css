@@ -1,0 +1,44 @@
+:root {
+  --vp-c-bg: #FAFAF7;
+  --vp-c-bg-alt: #F4F4F0;
+  --vp-c-bg-soft: #F4F4F0;
+  --vp-c-text-1: #17191C;
+  --vp-c-text-2: #3F444C;
+  --vp-c-text-3: #5B616B;
+  --vp-c-divider: #E3E3DE;
+  --vp-c-gutter: #E3E3DE;
+  --vp-c-brand-1: #1D4ED8;
+  --vp-c-brand-2: #1E40AF;
+  --vp-c-brand-3: #1D4ED8;
+  --vp-c-brand-soft: rgba(29, 78, 216, 0.1);
+  --vp-font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --db-focus: #1D4ED8;
+}
+
+.dark {
+  --vp-c-bg: #131517;
+  --vp-c-bg-alt: #1A1D20;
+  --vp-c-bg-soft: #1F2226;
+  --vp-c-text-1: #EDEDEA;
+  --vp-c-text-2: #C4C6C9;
+  --vp-c-text-3: #9EA3AA;
+  --vp-c-divider: #2C3035;
+  --vp-c-gutter: #2C3035;
+  --vp-c-brand-1: #8FB0FF;
+  --vp-c-brand-2: #B3C9FF;
+  --vp-c-brand-3: #3B63D9;
+  --vp-c-brand-soft: rgba(143, 176, 255, 0.14);
+  --db-focus: #8FB0FF;
+}
+
+/* A tool about visible focus has to show it everywhere. */
+:focus-visible {
+  outline: 3px solid var(--db-focus) !important;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.VPNavBar .VPNavBarTitle .logo { height: 28px; }
+
+/* Scrollable code blocks take focus; the box around them clips an outside ring. */
+.vp-doc div[class*='language-'] pre:focus-visible { outline-offset: -3px; }

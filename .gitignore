@@ -4,3 +4,4 @@ dist
 *.log
 runs/
 debarrier-report/
+docs/.vitepress/cache
