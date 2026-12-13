@@ -1,0 +1,8 @@
+name: Book an appointment
+url: ../journey-form.html
+steps:
+  - focus: { role: textbox, name: Your name }
+    type: Alex Doe
+  - focus: { role: button, name: Book }
+    press: Enter
+    expect: { text: Booked }

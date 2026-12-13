@@ -26,10 +26,12 @@ const report = [
         debarrier uses a website the way disabled people do and reports what gets in their way.
         The first command, <code>tab-walk</code>, goes through a page with the keyboard only:
         focus you can't see, buttons without a name, keyboard traps, controls that Tab never reaches.
+        <code>journey</code> plays a whole task, such as paying a bill, and shows the step where a
+        keyboard user gets stuck.
       </p>
       <ul class="stages" aria-label="Where the project is">
-        <li class="now">Now: keyboard</li>
-        <li>Next: user journeys</li>
+        <li class="now">Now: keyboard and journeys</li>
+        <li>Next: recording journeys</li>
         <li>Later: screen readers</li>
       </ul>
       <pre class="cmd"><span aria-hidden="true">$ </span>npx debarrier tab-walk https://your-site.org</pre>

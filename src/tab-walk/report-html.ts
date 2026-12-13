@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { WalkResult } from './walk.js';
 
-const CHECKS: Record<string, { title: string; page: string }> = {
+export const CHECKS: Record<string, { title: string; page: string }> = {
   'no-name': { title: 'No accessible name', page: 'no-name' },
   'focus-not-visible': { title: 'Focus not visible', page: 'focus-visible' },
   'focus-weak': { title: 'Weak focus indicator', page: 'focus-visible' },
@@ -18,10 +18,10 @@ const ENDED: Record<WalkResult['endedBy'], string> = {
   trap: 'focus got stuck',
 };
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const STYLE = `
+export const STYLE = `
 :root{color-scheme:light dark;--bg:#FAFAF7;--card:#fff;--ink:#17191C;--muted:#4B5058;--line:#E3E3DE;--soft:#F4F4F0;--link:#1D4ED8;--err-bg:#FDE8E8;--err:#9B1C1C;--warn-bg:#FEF3C7;--warn:#78350F;--ok-bg:#DCFCE7;--ok:#14532D}
 @media (prefers-color-scheme:dark){:root{--bg:#131517;--card:#1A1D20;--ink:#EDEDEA;--muted:#B5B9BF;--line:#2C3035;--soft:#1F2226;--link:#8FB0FF;--err-bg:#4A1D1D;--err:#FFD4D4;--warn-bg:#4A3A12;--warn:#FFE7A8;--ok-bg:#153A24;--ok:#C7F5D6}}
 *{box-sizing:border-box}

@@ -1,0 +1,6 @@
+name: Save for later
+url: ../journey-form.html
+steps:
+  - focus: { role: button, name: Save for later }
+    press: Enter
+    expect: { text: Saved for later }

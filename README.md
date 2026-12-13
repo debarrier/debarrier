@@ -39,6 +39,23 @@ debarrier tab-walk examples/demo-site/index.html --out report
 The report lists each issue with the WCAG criterion, the element and a screenshot, followed
 by the full tab order. The exit code is 1 when there are errors, so it can fail a CI job.
 
+## Journeys
+
+A journey is a task someone must be able to finish, written as steps by role and name:
+
+```yaml
+name: Pay a parking ticket
+url: ../index.html
+steps:
+  - focus: { role: textbox, name: Citation number }
+    type: "40912837"
+  - focus: { role: button, name: Continue to payment }
+    press: Enter
+```
+
+`debarrier journey <file.yml>` plays it with the keyboard only and reports the step where a
+keyboard user gets stuck. See [Journeys](docs/journeys.md).
+
 ## GitHub Action
 
 ```yaml
@@ -53,6 +70,7 @@ See [GitHub Action](docs/github-action.md) for a full workflow.
 
 - [Getting started](docs/getting-started.md)
 - [Command line](docs/cli.md)
+- [Journeys](docs/journeys.md)
 - [GitHub Action](docs/github-action.md)
 - [Checks](docs/checks/): what each check finds, how, and its limits
 - [How it works](docs/how-it-works.md)
@@ -62,7 +80,8 @@ See [GitHub Action](docs/github-action.md) for a full workflow.
 
 ## Status
 
-Early. `tab-walk` works on single pages. Recorded user journeys are next; see the roadmap.
+Early. `tab-walk` checks single pages; `journey` plays a task written by hand. Recording
+journeys in the browser is next; see the roadmap.
 
 ## License
 

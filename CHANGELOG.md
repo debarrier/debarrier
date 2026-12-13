@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `debarrier journey`: plays a task written in a YAML file with the keyboard only, and
+  reports the step where a keyboard user gets stuck: a control Tab cannot reach, a keyboard
+  trap, or a key that does nothing. Steps name elements by role and accessible name.
+- Two journeys for the demo page: paying a ticket and seeing the fees.
+
 ## 0.4.0 (2026-12-13)
 
 - Walk back with Shift+Tab after the walk forward, to find traps that only hold one

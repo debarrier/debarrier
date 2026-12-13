@@ -1,0 +1,11 @@
+# Pay a parking ticket with the keyboard only.
+# Gets stuck at step 2: Tab never leaves the citation field and its hint button.
+name: Pay a parking ticket
+url: ../index.html
+steps:
+  - focus: { role: textbox, name: Citation number }
+    type: "40912837"
+  - focus: { role: textbox, name: License plate }
+    type: "RVT 4471"
+  - focus: { role: button, name: Continue to payment }
+    press: Enter

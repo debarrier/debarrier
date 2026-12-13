@@ -54,6 +54,7 @@ export default defineConfig({
       { items: [
         { text: 'Getting started', link: '/getting-started' },
         { text: 'Command line', link: '/cli' },
+        { text: 'Journeys', link: '/journeys' },
         { text: 'GitHub Action', link: '/github-action' },
       ] },
       { text: 'Checks', items: [

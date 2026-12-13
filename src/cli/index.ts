@@ -1,25 +1,32 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
 import { readFile, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium, type Browser } from 'playwright';
 import { tabWalk } from '../tab-walk/walk.js';
 import { toMarkdown } from '../tab-walk/report.js';
 import { readFrom, toHtml } from '../tab-walk/report-html.js';
+import { JourneyError, parseJourney } from '../journey/format.js';
+import { runJourney } from '../journey/run.js';
+import { journeyHtml, journeyMarkdown, summary } from '../journey/report.js';
 
 const usage = `Usage: debarrier tab-walk <url> [options]
+       debarrier journey <file.yml> [<file.yml> ...] [options]
 
-Presses Tab through a page and reports elements without an accessible name,
-missing or weak focus indicators, keyboard traps and controls Tab cannot reach.
+tab-walk presses Tab through a page and reports elements without an accessible
+name, missing or weak focus indicators, keyboard traps and controls Tab cannot reach.
+
+journey plays a task written in a journey file with the keyboard only, and reports
+the step where a keyboard user gets stuck. See https://debarrier.dev/journeys
 
 Options:
   --out <dir>      where to write report.html, report.md, report.json and screenshots
                    (default: debarrier-report)
-  --max <n>        maximum tab stops (default: 200)
+  --max <n>        maximum tab stops, or Tab presses per journey step (default: 200)
   --width <px>     viewport width (default: 1280)
   --height <px>    viewport height (default: 900)
-  --phone          walk the page again at 390x844, report in <out>/phone
+  --phone          run again at 390x844, report in <out>/phone
   --cdp <url>      connect to a running Chrome instead of launching one
   --headed         show the browser window`;
 
@@ -43,10 +50,25 @@ async function main() {
     },
   });
 
-  const [command, url] = positionals;
-  if (values.help || command !== 'tab-walk' || !url) {
+  const [command, ...args] = positionals;
+  if (values.help || !['tab-walk', 'journey'].includes(command) || args.length === 0 || (command === 'tab-walk' && args.length > 1)) {
     console.log(usage);
     process.exit(values.help ? 0 : 1);
+  }
+
+  const toUrl = (u: string, base = process.cwd()) => (/^[a-z]+:\/\//i.test(u) ? u : pathToFileURL(resolve(base, u)).href);
+
+  // Read every journey first, so a mistake in a file is reported before a browser starts.
+  const journeys: { file: string; journey: ReturnType<typeof parseJourney> }[] = [];
+  if (command === 'journey') {
+    for (const file of args) {
+      try {
+        journeys.push({ file, journey: parseJourney(await readFile(file, 'utf8')) });
+      } catch (err) {
+        if (err instanceof JourneyError) throw new Error(`${file}: ${err.message}`);
+        throw err;
+      }
+    }
   }
 
   let browser: Browser;
@@ -54,31 +76,50 @@ async function main() {
   else browser = await chromium.launch({ headless: !values.headed });
 
   const context = values.cdp ? browser.contexts()[0] : await browser.newContext();
-  const target = /^[a-z]+:\/\//i.test(url) ? url : pathToFileURL(resolve(url)).href;
   const ver = await version();
-  const runs: { width: number; height: number; out: string }[] = [
-    { width: Number(values.width), height: Number(values.height), out: values.out! },
-  ];
-  if (values.phone) runs.push({ width: 390, height: 844, out: join(values.out!, 'phone') });
+  const sizes = [{ width: Number(values.width), height: Number(values.height), sub: '' }];
+  if (values.phone) sizes.push({ width: 390, height: 844, sub: 'phone' });
+
+  const jobs =
+    command === 'tab-walk'
+      ? [{ target: toUrl(args[0]), out: values.out!, journey: undefined }]
+      : journeys.map(({ file, journey }) => ({
+          target: toUrl(journey.url, dirname(resolve(file))),
+          out: journeys.length > 1 ? join(values.out!, basename(file, extname(file))) : values.out!,
+          journey,
+        }));
 
   let failed = false;
   try {
-    for (const run of runs) {
-      const page = await context.newPage();
-      try {
-        await page.setViewportSize({ width: run.width, height: run.height });
-        await page.goto(target, { waitUntil: 'load' });
-        await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
-        await page.waitForTimeout(1000);
-        const result = await tabWalk(page, { maxStops: Number(values.max), outDir: run.out });
-        await writeFile(join(run.out, 'report.json'), JSON.stringify(result, null, 2));
-        await writeFile(join(run.out, 'report.md'), toMarkdown(result));
-        await writeFile(join(run.out, 'report.html'), await toHtml(result, readFrom(run.out), { version: ver }));
-        const errors = result.issues.filter((i) => i.level === 'error').length;
-        if (errors) failed = true;
-        console.log(`${run.width}x${run.height}: ${result.stops.length} tab stops, ${errors} errors, ${result.issues.length - errors} warnings. Report: ${join(run.out, 'report.html')}`);
-      } finally {
-        await page.close();
+    for (const job of jobs) {
+      for (const size of sizes) {
+        const out = size.sub ? join(job.out, size.sub) : job.out;
+        const page = await context.newPage();
+        try {
+          await page.setViewportSize({ width: size.width, height: size.height });
+          await page.goto(job.target, { waitUntil: 'load' });
+          await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+          await page.waitForTimeout(1000);
+          if (job.journey) {
+            const result = await runJourney(page, job.journey, { outDir: out, maxPresses: Number(values.max) });
+            await writeFile(join(out, 'journey.json'), JSON.stringify(result, null, 2));
+            await writeFile(join(out, 'journey.md'), journeyMarkdown(result));
+            await writeFile(join(out, 'journey.html'), await journeyHtml(result, readFrom(out), { version: ver }));
+            const errors = result.steps.some((s) => s.issues.some((i) => i.level === 'error'));
+            if (!result.completed || errors) failed = true;
+            console.log(`${job.journey.name}, ${size.width}x${size.height}: ${summary(result)}. Report: ${join(out, 'journey.html')}`);
+          } else {
+            const result = await tabWalk(page, { maxStops: Number(values.max), outDir: out });
+            await writeFile(join(out, 'report.json'), JSON.stringify(result, null, 2));
+            await writeFile(join(out, 'report.md'), toMarkdown(result));
+            await writeFile(join(out, 'report.html'), await toHtml(result, readFrom(out), { version: ver }));
+            const errors = result.issues.filter((i) => i.level === 'error').length;
+            if (errors) failed = true;
+            console.log(`${size.width}x${size.height}: ${result.stops.length} tab stops, ${errors} errors, ${result.issues.length - errors} warnings. Report: ${join(out, 'report.html')}`);
+          }
+        } finally {
+          await page.close();
+        }
       }
     }
     process.exitCode = failed ? 1 : 0;

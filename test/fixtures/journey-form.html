@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Book an appointment</title>
+<style>
+  body { font: 16px system-ui, sans-serif; margin: 24px; }
+  :focus-visible { outline: 3px solid #1D4ED8; outline-offset: 2px; }
+  label, input, button { display: block; margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Book an appointment</h1>
+  <form id="book">
+    <label for="name">Your name</label>
+    <input id="name" autocomplete="name">
+    <label for="day">Day</label>
+    <select id="day"><option>Monday</option><option>Tuesday</option></select>
+    <fieldset><legend>Time</legend>
+      <label><input type="radio" name="time" checked> Morning</label>
+      <label><input type="radio" name="time"> Afternoon</label>
+    </fieldset>
+    <button type="submit">Book</button>
+    <!-- Answers the mouse only: Enter and Space do nothing. -->
+    <span role="button" tabindex="0" class="later" onmousedown="document.getElementById('saved').hidden = false">Save for later</span>
+  </form>
+  <p id="done" role="status" hidden>Booked. See you on Monday.</p>
+  <p id="saved" hidden>Saved for later.</p>
+</main>
+<script>
+  document.getElementById('book').addEventListener('submit', (e) => {
+    e.preventDefault();
+    document.getElementById('done').hidden = false;
+  });
+</script>
+</body>
+</html>

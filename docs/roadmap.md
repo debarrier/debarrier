@@ -25,11 +25,13 @@ See [decision 0001](decisions/0001-checks-without-ai.md).
 A journey is a task a person must be able to finish, for example "search for a dataset and
 download it". Recorded once, replayed with the keyboard on every change.
 
-- [ ] Journey format (YAML): steps by role and name, not CSS selectors
+- [x] Journey format (YAML): steps by role and name, not CSS selectors
 - [ ] Recorder: do the task once in a browser, save the steps
-- [ ] Replay with the keyboard only; at each step run the tab-walk checks on what changed
-- [ ] Report the exact step where a keyboard user gets stuck
-- [ ] Journeys for the demo site: pay a ticket, search, book an appointment
+- [x] Replay with the keyboard only; tab-walk checks on every element a step reaches
+- [ ] Run the full tab-walk checks on what a step changed (a dialog that opened, the next page)
+- [x] Report the exact step where a keyboard user gets stuck
+- [x] Journeys for the demo site: pay a ticket, see the fees
+- [ ] Journeys in the GitHub Action
 - [ ] Compare the accessibility tree between runs to catch regressions
 
 ## Later

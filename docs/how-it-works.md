@@ -58,6 +58,9 @@ saved only for stops with a focus issue.
 | `src/tab-walk/walk.ts` | The loop above |
 | `src/tab-walk/page-scripts.ts` | Functions that run inside the page |
 | `src/tab-walk/focus-diff.ts` | Screenshot comparison |
+| `src/journey/format.ts` | Reading and checking journey files |
+| `src/journey/run.ts` | Playing a journey with the keyboard |
+| `src/journey/report.ts` | Journey reports |
 | `src/tab-walk/report.ts` | Markdown report |
 | `src/tab-walk/report-html.ts` | HTML report |
 | `action.yml`, `action/` | The GitHub Action |

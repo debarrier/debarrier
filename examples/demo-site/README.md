@@ -22,3 +22,14 @@ debarrier tab-walk examples/demo-site/index.html --phone
 # 1280x900: 12 tab stops, 8 errors, 3 warnings.
 # 390x844: 12 tab stops, 11 errors, 0 warnings.
 ```
+
+## Journeys
+
+[`journeys/`](journeys/) has two tasks a visitor should be able to finish
+([journeys](../../docs/journeys.md)):
+
+```sh
+debarrier journey examples/demo-site/journeys/*.yml
+# Pay a parking ticket, 1280x900: Stuck at step 2 of 3, 0 issues on the way.
+# See the fees, 1280x900: Stuck at step 1 of 1, 0 issues on the way.
+```

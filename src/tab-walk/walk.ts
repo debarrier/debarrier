@@ -35,7 +35,7 @@ export interface WalkResult {
 
 const PAD = 8;
 
-async function evaluateSafe<T>(page: Page, fn: () => T): Promise<T> {
+export async function evaluateSafe<T>(page: Page, fn: () => T): Promise<T> {
   try {
     return await page.evaluate(fn);
   } catch (err) {
@@ -119,69 +119,8 @@ export async function tabWalk(page: Page, opts: { maxStops: number; outDir: stri
       firstSeen.set(info.id, stops.length);
     }
 
-    const stop: Stop = { ...info, index: stops.length, focus: null };
-
-    if (info.tag === 'area') {
-      stop.note = 'image map area, focus appearance not checked';
-    } else if (!info.inViewport) {
-      issues.push({ kind: 'focus-off-screen', level: 'error', wcag: '2.4.7', message: `Focused element is off screen: ${info.role || info.tag} "${info.name}"`, stop: stop.index, selector: info.selector });
-    } else if (info.rect.width < 4 || info.rect.height < 4) {
-      issues.push({
-        kind: 'focus-off-screen',
-        level: 'error',
-        wcag: '2.4.7',
-        message: `Focused element is too small to see (${Math.round(info.rect.width)}×${Math.round(info.rect.height)}px): ${info.role || info.tag} "${info.name}"`,
-        stop: stop.index,
-        selector: info.selector,
-      });
-    } else if (info.obscuredBy) {
-      const file = `stop-${String(stop.index).padStart(3, '0')}.png`;
-      const shot = await shotAround(page, info.rect);
-      if (shot) {
-        await writeFile(join(opts.outDir, file), shot);
-        stop.screenshot = file;
-      }
-      issues.push({
-        kind: 'focus-obscured',
-        level: 'error',
-        wcag: '2.4.11',
-        message: `Focused ${info.role || info.tag} "${info.name}" is covered by ${info.obscuredBy}.`,
-        stop: stop.index,
-        selector: info.selector,
-        screenshot: stop.screenshot,
-      });
-    } else {
-      const focused = await shotAround(page, info.rect);
-      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-      await page.waitForTimeout(150);
-      const unfocused = await shotAround(page, info.rect);
-      await page.evaluate(() => ((window as unknown as { __dbLast?: HTMLElement }).__dbLast)?.focus());
-      await page.waitForTimeout(100);
-      if (focused && unfocused) {
-        stop.focus = compareFocus(focused, unfocused, info.perimeter, scale);
-        if (stop.focus.visibility !== 'visible') {
-          const file = `stop-${String(stop.index).padStart(3, '0')}.png`;
-          await writeFile(join(opts.outDir, file), focused);
-          stop.screenshot = file;
-          issues.push({
-            kind: stop.focus.visibility === 'none' ? 'focus-not-visible' : 'focus-weak',
-            level: stop.focus.visibility === 'none' ? 'error' : 'warning',
-            wcag: stop.focus.visibility === 'none' ? '2.4.7' : '2.4.13',
-            message:
-              stop.focus.visibility === 'none'
-                ? `No visible focus indicator on ${info.role || info.tag} "${info.name}".`
-                : `Focus indicator on ${info.role || info.tag} "${info.name}" has little contrast.`,
-            stop: stop.index,
-            selector: info.selector,
-            screenshot: file,
-          });
-        }
-      }
-    }
-
-    if (NAMED_ROLES.has(info.role) && !info.name) {
-      issues.push({ kind: 'no-name', level: 'error', wcag: '4.1.2', message: `${info.role} has no accessible name.`, stop: stop.index, selector: info.selector });
-    }
+    const { stop, issues: found } = await checkStop(page, info, stops.length, opts.outDir, scale);
+    issues.push(...found);
 
     stops.push(stop);
   }
@@ -201,11 +140,79 @@ export async function tabWalk(page: Page, opts: { maxStops: number; outDir: stri
   return { url: page.url(), viewport: page.viewportSize() ?? undefined, stops, issues, endedBy, backward };
 }
 
+/** Checks the focused element: position, size, cover, focus indicator and name. */
+export async function checkStop(page: Page, info: StopInfo, index: number, outDir: string, scale: number, prefix = 'stop-') {
+  const stop: Stop = { ...info, index, focus: null };
+  const issues: Issue[] = [];
+  if (info.tag === 'area') {
+    stop.note = 'image map area, focus appearance not checked';
+  } else if (!info.inViewport) {
+    issues.push({ kind: 'focus-off-screen', level: 'error', wcag: '2.4.7', message: `Focused element is off screen: ${info.role || info.tag} "${info.name}"`, stop: stop.index, selector: info.selector });
+  } else if (info.rect.width < 4 || info.rect.height < 4) {
+    issues.push({
+      kind: 'focus-off-screen',
+      level: 'error',
+      wcag: '2.4.7',
+      message: `Focused element is too small to see (${Math.round(info.rect.width)}×${Math.round(info.rect.height)}px): ${info.role || info.tag} "${info.name}"`,
+      stop: stop.index,
+      selector: info.selector,
+    });
+  } else if (info.obscuredBy) {
+    const file = `${prefix}${String(index).padStart(3, '0')}.png`;
+    const shot = await shotAround(page, info.rect);
+    if (shot) {
+      await writeFile(join(outDir, file), shot);
+      stop.screenshot = file;
+    }
+    issues.push({
+      kind: 'focus-obscured',
+      level: 'error',
+      wcag: '2.4.11',
+      message: `Focused ${info.role || info.tag} "${info.name}" is covered by ${info.obscuredBy}.`,
+      stop: stop.index,
+      selector: info.selector,
+      screenshot: stop.screenshot,
+    });
+  } else {
+    const focused = await shotAround(page, info.rect);
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.waitForTimeout(150);
+    const unfocused = await shotAround(page, info.rect);
+    await page.evaluate(() => ((window as unknown as { __dbLast?: HTMLElement }).__dbLast)?.focus());
+    await page.waitForTimeout(100);
+    if (focused && unfocused) {
+      stop.focus = compareFocus(focused, unfocused, info.perimeter, scale);
+      if (stop.focus.visibility !== 'visible') {
+        const file = `${prefix}${String(index).padStart(3, '0')}.png`;
+        await writeFile(join(outDir, file), focused);
+        stop.screenshot = file;
+        issues.push({
+          kind: stop.focus.visibility === 'none' ? 'focus-not-visible' : 'focus-weak',
+          level: stop.focus.visibility === 'none' ? 'error' : 'warning',
+          wcag: stop.focus.visibility === 'none' ? '2.4.7' : '2.4.13',
+          message:
+            stop.focus.visibility === 'none'
+              ? `No visible focus indicator on ${info.role || info.tag} "${info.name}".`
+              : `Focus indicator on ${info.role || info.tag} "${info.name}" has little contrast.`,
+          stop: stop.index,
+          selector: info.selector,
+          screenshot: file,
+        });
+      }
+    }
+  }
+
+  if (NAMED_ROLES.has(info.role) && !info.name) {
+    issues.push({ kind: 'no-name', level: 'error', wcag: '4.1.2', message: `${info.role} has no accessible name.`, stop: stop.index, selector: info.selector });
+  }
+  return { stop, issues };
+}
+
 /**
  * After focus came back to an element it just left: presses the key a few more times and
  * says whether focus reaches anything outside the cycle. A real trap never lets go.
  */
-async function escapes(page: Page, key: 'Tab' | 'Shift+Tab', cycle: Set<number>): Promise<boolean> {
+export async function escapes(page: Page, key: 'Tab' | 'Shift+Tab', cycle: Set<number>): Promise<boolean> {
   for (let k = 0; k < 6; k++) {
     await page.keyboard.press(key);
     await page.waitForTimeout(100);

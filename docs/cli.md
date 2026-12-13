@@ -23,6 +23,21 @@ Exit codes:
 | 1 | At least one error |
 | 2 | debarrier itself failed, for example the page did not load |
 
+## `debarrier journey <file.yml> [<file.yml> ...]`
+
+Plays each [journey](journeys.md) with the keyboard only. Takes the same options as
+`tab-walk`; `--max` limits the Tab presses per step. Reports are `journey.html`,
+`journey.md` and `journey.json`; with several files, each gets a folder named after it.
+The exit code is 1 when a journey gets stuck or finds an error on the way.
+
+A mistake in a journey file is reported before the browser starts, with its step:
+
+```
+journeys/pay.yml: Step 2: unknown key "click". A step has focus, type, press and expect.
+```
+
+## Phone size
+
 Run it at a phone size as well as desktop with `--phone`. Layouts often hide or move
 controls on small screens: on the demo page, the menu slides off screen below 600px but its
 links can still be reached with Tab, which only the phone run finds. For another size, run

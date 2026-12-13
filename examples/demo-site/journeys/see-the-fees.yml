@@ -1,0 +1,7 @@
+# Open the list of fees. Gets stuck at step 1: "Show fees" only answers the mouse.
+name: See the fees
+url: ../index.html
+steps:
+  - focus: { role: button, name: Show fees }
+    press: Enter
+    expect: { text: "Expired meter" }
