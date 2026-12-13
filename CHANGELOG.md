@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Releases are published to npm from GitHub Actions, with provenance that links each version
+  to the commit it was built from.
 - Website with the docs, built from `docs/` with VitePress. The demo page is served at `/demo/`.
 - New check: focus obscured by another element, such as a fixed banner (WCAG 2.4.11).
 - Focused elements smaller than 4px are reported as too small to see.

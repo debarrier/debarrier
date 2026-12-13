@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { version } from '../../../package.json'
 const checks = [
   { wcag: '2.4.7', name: 'Focus not visible', text: 'Nothing changes on screen when an element gets focus.', link: '/checks/focus-visible' },
   { wcag: '2.4.13', name: 'Weak focus indicator', text: 'Focus changes, but too faintly to see.', link: '/checks/focus-visible' },
@@ -36,7 +37,7 @@ const report = [
         <a class="btn primary" href="/getting-started">Get started</a>
         <a class="btn" href="https://github.com/debarrier/debarrier">View on GitHub</a>
       </div>
-      <p class="meta">Open source, Apache-2.0. Version 0.1.0. Node 20 or later.</p>
+      <p class="meta">Open source, Apache-2.0. Version {{ version }}. Node 20 or later.</p>
     </section>
 
     <section class="band alt">

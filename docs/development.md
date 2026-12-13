@@ -63,3 +63,36 @@ npm run docs:build && npx wrangler deploy
 ```
 
 `wrangler.jsonc` serves the build folder as static files on debarrier.dev.
+
+## Releasing
+
+1. In `CHANGELOG.md`, turn `## Unreleased` into `## 0.2.0 (YYYY-MM-DD)` and start a new
+   empty `## Unreleased` above it.
+2. Set the same version in `package.json`, `package-lock.json` and `CITATION.cff`
+   (`version` and `date-released`).
+3. Commit, tag and push:
+
+   ```sh
+   git commit -m "Release 0.2.0"
+   git tag v0.2.0
+   git push origin main v0.2.0
+   ```
+
+The tag starts `.github/workflows/release.yml`. The job waits until a maintainer approves
+it in the `release` environment on GitHub (Actions → the run → Review deployments). It then checks that the tag, `package.json` and
+the changelog agree, runs the tests, publishes to npm and creates the GitHub release with
+that version's changelog section. npm accepts the upload because the package trusts this
+workflow ([trusted publishing](https://docs.npmjs.com/trusted-publishers)); there is no npm
+token, and each version on npm links back to the commit it was built from.
+
+The push to `main` also updates the website, which shows the version from `package.json`.
+
+## Who can publish
+
+- Only maintainers can push to `main` or create `v*` tags (repository rulesets). `main`
+  cannot be force-pushed or deleted.
+- Workflows from pull requests, including ones from forks, get read-only access and no
+  secrets. Publishing only runs on a pushed tag, and only after approval.
+- npm accepts new versions only from `release.yml` in this repository, through the
+  `release` environment.
+- Actions are pinned to a commit, so a changed tag upstream cannot change what runs here.
