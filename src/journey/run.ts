@@ -2,7 +2,7 @@ import type { Page } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describeActive, type StopInfo } from '../tab-walk/page-scripts.js';
-import { checkStop, escapes, evaluateSafe, type Issue } from '../tab-walk/walk.js';
+import { checkStop, escapes, evaluateSafe, waitForScroll, type Issue } from '../tab-walk/walk.js';
 import { describeStep, type Expectation, type Journey, type Step, type Target } from './format.js';
 
 export type StuckKind = 'not-reachable' | 'keyboard-trap' | 'no-effect' | 'not-found';
@@ -192,7 +192,9 @@ async function runStep(page: Page, step: Step, r: StepResult, opts: { outDir: st
       return { kind: 'not-found', message: `There is no visible ${t.role} "${t.name}" on the page. The page may have changed, or an earlier step did not do what it should.` };
     }
     r.landedOn = { role: res.info.role, name: res.info.name, selector: res.info.selector };
-    const { issues } = await checkStop(page, res.info, r.index, opts.outDir, scale, 'step-');
+    await waitForScroll(page);
+    const settled = await evaluateSafe(page, describeActive);
+    const { issues } = await checkStop(page, settled, r.index, opts.outDir, scale, 'step-');
     r.issues = issues;
   }
 

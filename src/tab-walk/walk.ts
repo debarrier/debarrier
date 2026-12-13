@@ -44,6 +44,26 @@ export async function evaluateSafe<T>(page: Page, fn: () => T): Promise<T> {
     return await page.evaluate(fn);
   }
 }
+/**
+ * Waits until the page has stopped scrolling to the focused element. With
+ * `scroll-behavior: smooth`, the element is still on its way into view 150ms after Tab,
+ * and measuring then reports it as off screen.
+ */
+export async function waitForScroll(page: Page, maxMs = 2000): Promise<void> {
+  const where = () =>
+    evaluateSafe(page, () => {
+      const r = document.activeElement?.getBoundingClientRect();
+      return `${scrollX},${scrollY},${r ? Math.round(r.x) + ',' + Math.round(r.y) : ''}`;
+    });
+  let last = await where();
+  for (let waited = 0; waited < maxMs; waited += 50) {
+    await page.waitForTimeout(50);
+    const now = await where();
+    if (now === last) return;
+    last = now;
+  }
+}
+
 const NAMED_ROLES = new Set(['link', 'button', 'checkbox', 'radio', 'combobox', 'textbox', 'searchbox', 'slider', 'switch', 'tab', 'menuitem']);
 
 async function shotAround(page: Page, rect: StopInfo['rect']): Promise<Buffer | null> {
@@ -74,6 +94,7 @@ export async function tabWalk(page: Page, opts: { maxStops: number; outDir: stri
       await page.waitForTimeout(150);
     }
     pressTab = true;
+    await waitForScroll(page);
     const info = await evaluateSafe(page, describeActive);
 
     if (info.tag === 'iframe') {

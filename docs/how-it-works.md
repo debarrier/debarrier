@@ -18,7 +18,9 @@ then: look for clickable elements Tab never reached
 
 ## Per stop
 
-1. **Press Tab** and wait 150ms for focus styles to apply.
+1. **Press Tab** and wait 150ms for focus styles to apply. If the page scrolls to the
+   element, for example with `scroll-behavior: smooth`, wait until it has stopped (up to 2
+   seconds), so the element is measured where it ends up.
 2. **Read the focused element** in the page: tag, role, accessible name, a CSS selector, and
    its position. Elements get a numeric id the first time they are focused, which is how
    loops are recognised.

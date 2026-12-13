@@ -95,6 +95,12 @@ test('clean page: the walk back with Shift+Tab also comes back to the start', as
   assert.equal(r.backward?.stops, r.stops.length);
 });
 
+test('smooth scrolling: elements far down the page are not reported as off screen', async () => {
+  const r = await walk('test/fixtures/smooth-scroll.html', undefined, { width: 390, height: 844 });
+  assert.deepEqual(summary(r), []);
+  assert.equal(r.stops.length, 3);
+});
+
 test('HTML report: lists every issue with its screenshot, and passes tab-walk itself', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'debarrier-'));
   const r = await walk('examples/demo-site/index.html', dir);

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Pages with smooth scrolling no longer show false "focus off screen" errors: debarrier
+  waits until the page has stopped scrolling to the focused element before measuring it.
+
 ## 0.5.0 (2026-12-13)
 
 - `debarrier journey`: plays a task written in a YAML file with the keyboard only, and
