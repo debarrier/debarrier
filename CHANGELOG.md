@@ -2,9 +2,8 @@
 
 ## Unreleased
 
-- Releases are published to npm from GitHub Actions, with provenance that links each version
-  to the commit it was built from.
-- Website with the docs, built from `docs/` with VitePress. The demo page is served at `/demo/`.
+## 0.2.0 (2026-12-13)
+
 - New check: focus obscured by another element, such as a fixed banner (WCAG 2.4.11).
 - Focused elements smaller than 4px are reported as too small to see.
 - Links that wrap over several lines no longer get a false "focus not visible".
@@ -13,6 +12,9 @@
 - Pages that redirect while loading no longer stop the walk.
 - Focus is put back on the exact element after each screenshot. Pages that repeat the same
   markup could show a false keyboard trap before.
+- Docs website at https://debarrier.dev. The demo page is served at `/demo/`.
+- Releases are published to npm from GitHub Actions, with provenance that links each version
+  to the commit it was built from.
 
 ## 0.1.0 (2026-12-12)
 
