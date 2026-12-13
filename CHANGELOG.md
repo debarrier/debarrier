@@ -2,10 +2,14 @@
 
 ## Unreleased
 
+## 0.5.0 (2026-12-13)
+
 - `debarrier journey`: plays a task written in a YAML file with the keyboard only, and
   reports the step where a keyboard user gets stuck: a control Tab cannot reach, a keyboard
   trap, or a key that does nothing. Steps name elements by role and accessible name.
 - Two journeys for the demo page: paying a ticket and seeing the fees.
+- Every run starts in a fresh browser session, so cookies from the desktop run no longer
+  carry over to the `--phone` run.
 
 ## 0.4.0 (2026-12-13)
 

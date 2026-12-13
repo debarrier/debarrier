@@ -20,7 +20,7 @@ jobs:
   tab-walk:
     runs-on: ubuntu-latest
     steps:
-      - uses: debarrier/debarrier@v0.4.0
+      - uses: debarrier/debarrier@v0.5.0
         with:
           url: |
             https://example.org/
@@ -40,7 +40,7 @@ Start the site in the background, wait until it answers, then walk it:
       - run: npm ci && npm run build
       - run: npx --yes serve -l 3000 dist &
       - run: npx --yes wait-on http://localhost:3000
-      - uses: debarrier/debarrier@v0.4.0
+      - uses: debarrier/debarrier@v0.5.0
         with:
           url: |
             http://localhost:3000/
@@ -83,6 +83,6 @@ and so on, in the order of `url`.
 
 ## Pinning
 
-`@v0.4.0` runs that release. To be sure the code cannot change under you, use the commit
-instead: `debarrier/debarrier@<commit sha> # v0.4.0`. Release tags in this repository can
+`@v0.5.0` runs that release. To be sure the code cannot change under you, use the commit
+instead: `debarrier/debarrier@<commit sha> # v0.5.0`. Release tags in this repository can
 only be created by maintainers and are never moved.
