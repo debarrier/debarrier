@@ -28,8 +28,11 @@ main { max-width: 640px; padding: 24px; }
 input { padding: 6px 8px; border: 1px solid #767676; border-radius: 4px; }
 .pay-button { padding: 8px 12px; background: #1d4e5f; color: #fff; border: 0; border-radius: 4px; }
 
-/* Barrier: a fixed banner covers content that keyboard focus can still reach. */
-.cookie-bar { position: fixed; left: 0; right: 0; top: 160px; padding: 16px 24px; background: #f2f2f2; border-bottom: 1px solid #ccc; }
+/* Barrier: a fixed banner covers content that keyboard focus can still reach.
+   It is placed over the "Parking rules" link itself, so the demo gives the same result
+   whatever fonts the browser has. A real banner is usually at a fixed spot instead. */
+.rules-link { anchor-name: --rules; }
+.cookie-bar { position: fixed; left: 0; right: 0; position-anchor: --rules; top: calc(anchor(top) - 12px); padding: 16px 24px; background: #f2f2f2; border-bottom: 1px solid #ccc; }
 
 /* Barrier: the banner's only button is shrunk to 1x1px, so focus on it cannot be seen. */
 .sr-only-button { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); padding: 0; border: 0; }

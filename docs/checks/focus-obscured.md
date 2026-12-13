@@ -16,10 +16,12 @@ neither inside the focused element, around it, nor its own `<label>`, focus is o
 
 ## Example from the demo page
 
-A cookie banner is fixed over the main content:
+A cookie banner is fixed over the main content. On a real site that is usually a fixed
+spot, such as `top: 160px`; the demo places it over the "Parking rules and fines" link so
+the result is the same with any fonts:
 
 ```css
-.cookie-bar { position: fixed; left: 0; right: 0; top: 160px; }
+.cookie-bar { position: fixed; left: 0; right: 0; position-anchor: --rules; top: calc(anchor(top) - 12px); }
 ```
 
 Report: `Focused link "Parking rules and fines" is covered by body > div.`
