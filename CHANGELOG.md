@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.0 (2026-12-13)
+
 - Walk back with Shift+Tab after the walk forward, to find traps that only hold one
   direction.
 - `--phone` (and `phone` in the Action): walks the page again at 390×844.

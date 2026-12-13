@@ -42,7 +42,7 @@ by the full tab order. The exit code is 1 when there are errors, so it can fail 
 ## GitHub Action
 
 ```yaml
-- uses: debarrier/debarrier@v0.3.0
+- uses: debarrier/debarrier@v0.4.0
   with:
     url: http://localhost:3000/
 ```
