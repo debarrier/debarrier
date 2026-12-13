@@ -11,7 +11,14 @@ rest of the page is gone.
 
 debarrier remembers every element it has focused. If focus comes back to an element it
 already visited within 5 stops, and focus has not wrapped back to the start of the page,
-the walk stops and reports a trap.
+it presses Tab up to 6 more times. If focus never reaches anything outside that loop, the
+walk stops and reports a trap. Some pages hold focus for a press or two and then let it
+go; that is not reported.
+
+When the walk forward comes back to the start, debarrier walks the page again backwards
+with Shift+Tab, starting from the last element, and looks for a trap the same way. A trap
+that only holds Shift+Tab is reported as `Going back with Shift+Tab, focus cycles between
+…`.
 
 ## Example from the demo page
 
@@ -37,6 +44,10 @@ dialog, it must also close with Escape and return focus to where it was opened. 
 
 ## Limits
 
-- Only Tab is pressed. A trap that only Shift+Tab or Escape could leave is still reported,
-  and a component that needs Escape to close is reported as a trap.
+- Tab and Shift+Tab are pressed, nothing else. A component that needs Escape to close is
+  reported as a trap.
+- The walk back only runs when the walk forward came back to the start, so after a trap
+  forward, the walk back is not done.
+- The walk back ends early when a page moves focus to the top of the page; what comes
+  before is then not checked backwards. The report shows how many stops each walk had.
 - Loops longer than 5 elements are not reported.

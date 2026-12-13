@@ -13,8 +13,8 @@ See [decision 0001](decisions/0001-checks-without-ai.md).
 ## Next: tab-walk in real use
 
 - [x] Tests that run tab-walk on the demo page and expect the planted barriers
-- [ ] Shift+Tab walk, to find traps that only work in one direction
-- [ ] Phone viewport in the same run
+- [x] Shift+Tab walk, to find traps that only work in one direction
+- [x] Phone viewport in the same run
 - [x] HTML report with the screenshots inline
 - [x] GitHub Action that runs tab-walk and uploads the report
 - [x] First release `0.1.0` on npm

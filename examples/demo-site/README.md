@@ -13,10 +13,12 @@ The docs use it for examples.
 | Fixed banner covers a link | `.cookie-bar` over "Parking rules and fines" | [focus-obscured](../../docs/checks/focus-obscured.md) |
 | Button shrunk to 1×1px | "OK" in the cookie banner | [focus-off-screen](../../docs/checks/focus-off-screen.md) |
 | Tab is captured | citation number field and its "?" button | [keyboard-trap](../../docs/checks/keyboard-trap.md) |
+| Menu moved off screen on phones, links still in the tab order | `nav` below 600px in style.css | [focus-off-screen](../../docs/checks/focus-off-screen.md) |
 
 Expected result:
 
 ```sh
-debarrier tab-walk examples/demo-site/index.html
-# 12 tab stops, 8 errors, 3 warnings.
+debarrier tab-walk examples/demo-site/index.html --phone
+# 1280x900: 12 tab stops, 8 errors, 3 warnings.
+# 390x844: 12 tab stops, 11 errors, 0 warnings.
 ```

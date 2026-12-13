@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trap going back only</title>
+<style>
+  body { font: 16px system-ui, sans-serif; padding: 24px; }
+  :focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<a href="#">Home</a>
+<label for="from">From</label> <input id="from">
+<label for="to">To</label> <input id="to">
+<button type="button">Search trains</button>
+<script>
+  // Shift+Tab on either field jumps to the other one; Tab works as usual.
+  const from = document.getElementById('from');
+  const to = document.getElementById('to');
+  for (const el of [from, to]) {
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || !e.shiftKey) return;
+      e.preventDefault();
+      (el === from ? to : from).focus();
+    });
+  }
+</script>
+</body>
+</html>

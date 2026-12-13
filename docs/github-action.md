@@ -58,22 +58,14 @@ A plain HTML file works without a server: `url: public/index.html`.
 | `max` | `200` | Maximum tab stops per page |
 | `width` | `1280` | Viewport width |
 | `height` | `900` | Viewport height |
+| `phone` | `false` | Also walk each page at 390×844; reports in a `phone/` folder |
 | `out` | `debarrier-report` | Folder for the reports |
 | `upload` | `true` | Upload the reports as an artifact |
 | `artifact` | `debarrier-report` | Name of the artifact; a different one for each step |
 | `version` | the action's version | debarrier version from npm |
 
-To check the phone layout as well, add a second step:
-
-```yaml
-      - uses: debarrier/debarrier@v0.3.0
-        with:
-          url: http://localhost:3000/
-          width: 360
-          height: 740
-          out: debarrier-report-phone
-          artifact: debarrier-report-phone
-```
+To check the phone layout as well, set `phone: true`. For another size, add a second step
+with its own `width`, `height`, `out` and `artifact`.
 
 ## Outputs
 

@@ -27,16 +27,18 @@ jobs:
           version: source
           url: examples/demo-site/index.html
           out: reports/demo
+          phone: true
           fail-on: never
 
-      - name: Demo page gives its planted barriers
+      - name: Demo page gives its planted barriers, on desktop and phone
         env:
           ERRORS: ${{ steps.demo.outputs.errors }}
           WARNINGS: ${{ steps.demo.outputs.warnings }}
         run: |
-          test "$ERRORS" = 8
+          test "$ERRORS" = 19      # 8 on desktop, 11 on a phone
           test "$WARNINGS" = 3
           test -s reports/demo/report.html
+          test -s reports/demo/phone/report.html
 
       - name: Clean page
         uses: ./

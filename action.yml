@@ -21,6 +21,9 @@ inputs:
   height:
     description: Viewport height in CSS pixels.
     default: '900'
+  phone:
+    description: Also walk each page at 390x844. The report goes in a phone folder.
+    default: 'false'
   out:
     description: Folder for the reports.
     default: debarrier-report
@@ -61,6 +64,7 @@ runs:
         MAX: ${{ inputs.max }}
         WIDTH: ${{ inputs.width }}
         HEIGHT: ${{ inputs.height }}
+        PHONE: ${{ inputs.phone }}
         ACTION_PATH: ${{ github.action_path }}
       run: bash "$ACTION_PATH/action/walk.sh"
 

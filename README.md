@@ -33,7 +33,7 @@ debarrier tab-walk examples/demo-site/index.html --out report
 ```
 
 ```
-12 tab stops, 8 errors, 3 warnings. Report: report/report.html
+1280x900: 12 tab stops, 8 errors, 3 warnings. Report: report/report.html
 ```
 
 The report lists each issue with the WCAG criterion, the element and a screenshot, followed

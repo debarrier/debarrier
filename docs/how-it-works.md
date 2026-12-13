@@ -38,6 +38,9 @@ Two kinds of stops are handled differently:
 
 ## After the walk
 
+If focus came back to the start, walk back with Shift+Tab from the last element to look for
+traps that only hold one direction (see [keyboard-trap](checks/keyboard-trap.md)).
+
 Search the DOM for elements that look interactive but were never focusable
 (see [not-reachable](checks/not-reachable.md)).
 

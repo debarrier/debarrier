@@ -22,7 +22,8 @@ const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const lines = ['## debarrier tab-walk', '', `${errors} errors, ${warnings} warnings on ${reports.length} ${reports.length === 1 ? 'page' : 'pages'}.`, ''];
 for (const r of reports) {
   const e = r.issues.filter((i) => i.level === 'error').length;
-  lines.push(`### ${cell(r.url)}`, '', `${r.stops.length} tab stops, ${e} errors, ${r.issues.length - e} warnings.`, '');
+  const size = r.viewport ? ` (${r.viewport.width}×${r.viewport.height})` : '';
+  lines.push(`### ${cell(r.url)}${size}`, '', `${r.stops.length} tab stops, ${e} errors, ${r.issues.length - e} warnings.`, '');
   if (r.issues.length) {
     lines.push('| Level | WCAG | Issue | Element |', '| --- | --- | --- | --- |');
     for (const i of r.issues) lines.push(`| ${i.level} | ${i.wcag} | ${cell(i.message)} | ${i.selector ? '`' + cell(i.selector) + '`' : ''} |`);

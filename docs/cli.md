@@ -10,6 +10,7 @@
 | `--max <n>` | `200` | Stop after this many tab stops |
 | `--width <px>` | `1280` | Viewport width |
 | `--height <px>` | `900` | Viewport height |
+| `--phone` | | Walk the page again at 390×844; that report goes in `<out>/phone/` |
 | `--cdp <url>` | | Use a running Chrome (for logged-in pages) instead of starting one |
 | `--headed` | | Show the browser window |
 | `-h`, `--help` | | Show usage |
@@ -22,5 +23,7 @@ Exit codes:
 | 1 | At least one error |
 | 2 | debarrier itself failed, for example the page did not load |
 
-Run it at a phone width as well as desktop: `--width 360 --height 740`. Layouts often hide
-or move controls on small screens.
+Run it at a phone size as well as desktop with `--phone`. Layouts often hide or move
+controls on small screens: on the demo page, the menu slides off screen below 600px but its
+links can still be reached with Tab, which only the phone run finds. For another size, run
+again with `--width` and `--height`.

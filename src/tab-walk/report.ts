@@ -17,6 +17,10 @@ export function toMarkdown(r: WalkResult): string {
   lines.push(`# tab-walk: ${r.url}`, '');
   const errors = r.issues.filter((i) => i.level === 'error').length;
   lines.push(`${r.stops.length} tab stops, ${errors} errors, ${r.issues.length - errors} warnings, ended by: ${r.endedBy}.`, '');
+  const facts: string[] = [];
+  if (r.viewport) facts.push(`Viewport ${r.viewport.width}×${r.viewport.height}.`);
+  facts.push(r.backward ? `Walk back with Shift+Tab: ${r.backward.stops} stops, ended by: ${r.backward.endedBy}.` : 'No walk back with Shift+Tab: the walk forward did not come back to the start.');
+  lines.push(facts.join(' '), '');
   if (r.issues.length) {
     lines.push('## Issues', '', '| # | Level | Issue | WCAG | Details | Element | Screenshot |', '| --- | --- | --- | --- | --- | --- | --- |');
     r.issues.forEach((i, n) => {

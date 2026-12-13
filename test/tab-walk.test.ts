@@ -22,10 +22,10 @@ after(async () => {
   await browser.close();
 });
 
-async function walk(file: string, outDir?: string): Promise<WalkResult> {
+async function walk(file: string, outDir?: string, size = { width: 1280, height: 900 }): Promise<WalkResult> {
   const page = await context.newPage();
   try {
-    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.setViewportSize(size);
     await page.goto(pathToFileURL(resolve(file)).href);
     return await tabWalk(page, { maxStops: 50, outDir: outDir ?? (await mkdtemp(join(tmpdir(), 'debarrier-'))) });
   } finally {
@@ -54,6 +54,23 @@ test('demo site: finds every planted barrier and nothing else', async () => {
   ]);
 });
 
+test('demo site on a phone: the menu that slides off screen is reported too', async () => {
+  const r = await walk('examples/demo-site/index.html', undefined, { width: 390, height: 844 });
+  assert.deepEqual(summary(r), [
+    'error focus-not-visible Search',
+    'error focus-not-visible Search the site',
+    'error focus-obscured Parking rules and fines',
+    'error focus-off-screen Contact',
+    'error focus-off-screen OK',
+    'error focus-off-screen Payments',
+    'error focus-off-screen Services',
+    'error focus-off-screen Skip to main content',
+    'error keyboard-trap',
+    'error no-name',
+    'error not-reachable Show fees ▸',
+  ]);
+});
+
 test('clean page with a frame and an image map: no issues, focus wraps back to the start', async () => {
   const r = await walk('test/fixtures/clean.html');
   assert.deepEqual(summary(r), []);
@@ -62,6 +79,20 @@ test('clean page with a frame and an image map: no issues, focus wraps back to t
     r.stops.map((s) => s.name),
     ['Skip to main content', 'Services', 'Contact', 'Help', 'Show fees', 'frequently asked questions about parking tickets', 'Citation number', 'Continue to payment', 'Payment help', 'North zone'],
   );
+});
+
+test('trap that only holds Shift+Tab: forward walk is clean, the walk back finds it', async () => {
+  const r = await walk('test/fixtures/backward-trap.html');
+  assert.equal(r.endedBy, 'wrapped');
+  assert.deepEqual(r.backward?.endedBy, 'trap');
+  assert.deepEqual(summary(r), ['error keyboard-trap']);
+  assert.match(r.issues[0].message, /Shift\+Tab/);
+});
+
+test('clean page: the walk back with Shift+Tab also comes back to the start', async () => {
+  const r = await walk('test/fixtures/clean.html');
+  assert.equal(r.backward?.endedBy, 'wrapped');
+  assert.equal(r.backward?.stops, r.stops.length);
 });
 
 test('HTML report: lists every issue with its screenshot, and passes tab-walk itself', async () => {

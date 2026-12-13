@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Walk back with Shift+Tab after the walk forward, to find traps that only hold one
+  direction.
+- `--phone` (and `phone` in the Action): walks the page again at 390×844.
+- A page that holds focus for a press or two and then lets it go is no longer reported as
+  a keyboard trap.
+- The demo page has a menu that slides off screen on phones but stays in the tab order.
+
 ## 0.3.0 (2026-12-13)
 
 - `report.html`: one file with the issues, their screenshots and the tab order.

@@ -109,7 +109,7 @@ ${figure}
 <h1>tab-walk report</h1>
 <p class="url">${esc(r.url)}</p>
 <ul class="counts" aria-label="Summary">${summary}<li><span class="pill">${r.stops.length} tab stops</span></li></ul>
-<p class="meta">The walk ended because ${ENDED[r.endedBy]}. ${date} UTC.</p>
+<p class="meta">${r.viewport ? `Viewport ${r.viewport.width}×${r.viewport.height}. ` : ''}The walk ended because ${ENDED[r.endedBy]}. ${r.backward ? `Walking back with Shift+Tab: ${r.backward.stops} stops, ended because ${ENDED[r.backward.endedBy]}.` : 'No walk back with Shift+Tab, because the walk forward did not come back to the start.'} ${date} UTC.</p>
 ${r.issues.length ? `<h2>Issues</h2>\n<ol class="issues">\n${issues.join('\n')}\n</ol>` : ''}
 <h2>Tab order</h2>
 <div class="table" role="region" aria-label="Tab order" tabindex="0">

@@ -25,9 +25,12 @@ export interface Issue {
 
 export interface WalkResult {
   url: string;
+  viewport?: { width: number; height: number };
   stops: Stop[];
   issues: Issue[];
   endedBy: 'wrapped' | 'max-stops' | 'trap';
+  /** The walk back with Shift+Tab. Only done when the walk forward came back to the start. */
+  backward?: { stops: number; endedBy: 'wrapped' | 'max-stops' | 'trap' };
 }
 
 const PAD = 8;
@@ -95,6 +98,12 @@ export async function tabWalk(page: Page, opts: { maxStops: number; outDir: stri
     const prev = firstSeen.get(info.id);
     if (prev !== undefined) {
       if (stops.length - prev <= 5) {
+        const cycle = new Set([...stops.slice(prev).map((s) => s.id), info.id]);
+        if (await escapes(page, 'Tab', cycle)) {
+          // Some pages hold focus for a press or two and then let it go. Not a trap.
+          pressTab = false;
+          continue;
+        }
         endedBy = 'trap';
         issues.push({
           kind: 'keyboard-trap',
@@ -177,10 +186,95 @@ export async function tabWalk(page: Page, opts: { maxStops: number; outDir: stri
     stops.push(stop);
   }
 
+  let backward: WalkResult['backward'];
+  if (endedBy === 'wrapped') {
+    const back = await walkBackward(page, opts.maxStops, stops[0].id, stops[stops.length - 1].id);
+    backward = { stops: back.stops, endedBy: back.endedBy };
+    if (back.trap) issues.push(back.trap);
+  }
+
   const unreachable: Candidate[] = await page.evaluate(findUnreachable);
   for (const c of unreachable) {
     issues.push({ kind: 'not-reachable', level: 'error', wcag: '2.1.1', message: `${c.tag}${c.role ? `[role=${c.role}]` : ''} "${c.name}": ${c.reason}.` });
   }
 
-  return { url: page.url(), stops, issues, endedBy };
+  return { url: page.url(), viewport: page.viewportSize() ?? undefined, stops, issues, endedBy, backward };
+}
+
+/**
+ * After focus came back to an element it just left: presses the key a few more times and
+ * says whether focus reaches anything outside the cycle. A real trap never lets go.
+ */
+async function escapes(page: Page, key: 'Tab' | 'Shift+Tab', cycle: Set<number>): Promise<boolean> {
+  for (let k = 0; k < 6; k++) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(100);
+    const next = await evaluateSafe(page, describeActive);
+    if (next.isBody || !cycle.has(next.id)) return true;
+  }
+  return false;
+}
+
+/**
+ * Presses Shift+Tab from the end of the page until focus is back where it started.
+ * Finds traps that only hold focus in one direction. Focus appearance is not checked
+ * again; the walk forward has done that for every element.
+ */
+async function walkBackward(page: Page, maxStops: number, firstId: number, lastId: number) {
+  // Start on the last element the walk forward reached. Pressing Shift+Tab from nowhere
+  // lands in the browser's own controls when the window is visible.
+  const started = await page.evaluate((id) => {
+    const el = (window as unknown as { __dbEls?: Map<number, HTMLElement> }).__dbEls?.get(id);
+    el?.focus();
+    return !!el && document.activeElement === el;
+  }, lastId);
+  if (!started) return { stops: 0, endedBy: 'max-stops' as const };
+  const seen: number[] = [lastId];
+  const firstSeen = new Map<number, number>();
+  let press = true;
+  for (let i = 0; i < maxStops; i++) {
+    if (press) {
+      await page.keyboard.press('Shift+Tab');
+      await page.waitForTimeout(100);
+    }
+    press = true;
+    const info = await evaluateSafe(page, describeActive);
+    if (info.tag === 'iframe') {
+      // Counted as one stop, like the walk forward; its content is skipped.
+      seen.push(info.id);
+      for (let k = 0; k < 200; k++) {
+        await page.keyboard.press('Shift+Tab');
+        await page.waitForTimeout(50);
+        if ((await evaluateSafe(page, () => document.activeElement?.tagName)) !== 'IFRAME') break;
+      }
+      await page.waitForTimeout(100);
+      press = false;
+      continue;
+    }
+    if (info.isBody || info.id === seen[0]) {
+      return { stops: seen.length, endedBy: 'wrapped' as const };
+    }
+    if (info.id === firstId) {
+      // Back at the first element of the walk forward: the start of the page.
+      return { stops: seen.length + 1, endedBy: 'wrapped' as const };
+    }
+    const prev = firstSeen.get(info.id);
+    if (prev !== undefined && seen.length - prev <= 5) {
+      if (await escapes(page, 'Shift+Tab', new Set([...seen.slice(prev), info.id]))) {
+        press = false;
+        continue;
+      }
+      const trap: Issue = {
+        kind: 'keyboard-trap',
+        level: 'error',
+        wcag: '2.1.2',
+        message: `Going back with Shift+Tab, focus cycles between ${seen.length - prev} element(s) and never moves on.`,
+        selector: info.selector,
+      };
+      return { stops: seen.length, endedBy: 'trap' as const, trap };
+    }
+    if (prev === undefined) firstSeen.set(info.id, seen.length);
+    seen.push(info.id);
+  }
+  return { stops: seen.length, endedBy: 'max-stops' as const };
 }

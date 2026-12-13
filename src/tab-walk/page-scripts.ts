@@ -22,8 +22,9 @@ export interface Candidate {
 }
 
 export function describeActive(): StopInfo {
-  const w = window as unknown as { __dbIds?: WeakMap<Element, number>; __dbNext?: number; __dbLast?: Element };
+  const w = window as unknown as { __dbIds?: WeakMap<Element, number>; __dbEls?: Map<number, Element>; __dbNext?: number; __dbLast?: Element };
   w.__dbIds ??= new WeakMap();
+  w.__dbEls ??= new Map();
   w.__dbNext ??= 1;
   const el = document.activeElement ?? document.body;
   w.__dbLast = el;
@@ -31,6 +32,7 @@ export function describeActive(): StopInfo {
   if (id === undefined) {
     id = w.__dbNext++;
     w.__dbIds.set(el, id);
+    w.__dbEls.set(id, el);
   }
 
   const implicitRole = (e: Element): string => {

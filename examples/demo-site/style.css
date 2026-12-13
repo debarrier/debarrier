@@ -33,3 +33,8 @@ input { padding: 6px 8px; border: 1px solid #767676; border-radius: 4px; }
 
 /* Barrier: the banner's only button is shrunk to 1x1px, so focus on it cannot be seen. */
 .sr-only-button { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); padding: 0; border: 0; }
+
+/* Small screens: the menu slides off screen, but its links stay in the tab order. */
+@media (max-width: 600px) {
+  nav { position: absolute; left: -100vw; }
+}

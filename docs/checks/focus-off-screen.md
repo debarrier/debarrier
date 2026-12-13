@@ -33,6 +33,17 @@ order:
 
 Report: `Focused element is too small to see (1×1px): button "OK"`
 
+On a phone (`--phone`), the menu slides off screen, but nothing takes its links out of the
+tab order:
+
+```css
+@media (max-width: 600px) {
+  nav { position: absolute; left: -100vw; }
+}
+```
+
+Report, once for each link: `Focused element is off screen: link "Services"`
+
 ## How to fix
 
 Bring it back when focused:
@@ -41,7 +52,8 @@ Bring it back when focused:
 .skip:focus { left: 8px; top: 8px; }
 ```
 
-Or remove the element from the tab order if it is not meant to be used. A visually
+Or remove the element from the tab order if it is not meant to be used. For a menu that
+is closed, `visibility: hidden` or the `inert` attribute does that until it opens. A visually
 hidden control that keyboard users can reach must become visible when it has focus.
 
 ## Limits
