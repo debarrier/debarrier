@@ -4,7 +4,7 @@
 
 `<url>` can be `https://…`, `http://localhost:…` or a local file path.
 
-| Option | Default | |
+| Option | Default | What it does |
 | --- | --- | --- |
 | `--out <dir>` | `debarrier-report` | Folder for `report.html`, `report.md`, `report.json` and screenshots |
 | `--max <n>` | `200` | Stop after this many tab stops |

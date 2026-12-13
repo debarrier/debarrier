@@ -32,7 +32,7 @@ steps:
 
 Each step does up to four things, in this order:
 
-| Key | |
+| Key | What it does |
 | --- | --- |
 | `focus` | Press Tab until this element has focus |
 | `type` | Type this text into the focused element |

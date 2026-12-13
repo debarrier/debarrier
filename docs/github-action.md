@@ -51,7 +51,7 @@ A plain HTML file works without a server: `url: public/index.html`.
 
 ## Inputs
 
-| Input | Default | |
+| Input | Default | What it does |
 | --- | --- | --- |
 | `url` | | One or more pages, one per line |
 | `fail-on` | `error` | `error`, `warning` or `never` |
@@ -69,7 +69,7 @@ with its own `width`, `height`, `out` and `artifact`.
 
 ## Outputs
 
-| Output | |
+| Output | What it holds |
 | --- | --- |
 | `errors` | Errors on all pages together |
 | `warnings` | Warnings on all pages together |

@@ -37,7 +37,8 @@ export default defineConfig({
     ['link', { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }],
     ['meta', { name: 'theme-color', content: '#1D4ED8' }],
   ],
-  markdown: { config: linksOutsideDocs },
+  // The default light code colours fall below 4.5:1 on our code background.
+  markdown: { config: linksOutsideDocs, theme: { light: 'github-light-high-contrast', dark: 'github-dark' } },
   sitemap: { hostname: 'https://debarrier.dev' },
   buildEnd({ outDir }) {
     // The demo page with planted barriers, so anyone can run tab-walk on it.

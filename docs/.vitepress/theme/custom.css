@@ -42,3 +42,16 @@
 
 /* Scrollable code blocks take focus; the box around them clips an outside ring. */
 .vp-doc div[class*='language-'] pre:focus-visible { outline-offset: -3px; }
+
+/* On narrow screens the closed sidebar slides off screen but VitePress leaves it visible,
+   so its links stay in the tab order. Hide it once the slide-out has finished. */
+@media (max-width: 959px) {
+  .VPSidebar:not(.open) {
+    visibility: hidden;
+    transition: opacity 0.5s, transform 0.25s ease, visibility 0s 0.5s;
+  }
+}
+
+/* The shortcut hint (⌘ K) made the visible text of the search button differ from its
+   accessible name, "Search". The shortcut still works. */
+.DocSearch-Button-Keys { display: none !important; }

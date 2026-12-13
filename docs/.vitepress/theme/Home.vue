@@ -20,6 +20,7 @@ const report = [
 
 <template>
   <div class="db-home">
+    <main>
     <section class="wrap hero">
       <h1>Find the barriers that stop people on your site.</h1>
       <p class="lead">
@@ -125,6 +126,7 @@ const report = [
       </div>
     </section>
 
+    </main>
     <footer class="band foot">
       <div class="wrap links">
         <span>debarrier · Apache-2.0</span>
@@ -151,8 +153,9 @@ const report = [
 .stages li { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--vp-c-divider); color: var(--vp-c-text-2); background: var(--vp-c-bg-alt); }
 .stages li.now { background: #1D4ED8; border-color: #1D4ED8; color: #fff; font-weight: 600; }
 
-.cmd { margin: 0; max-width: 680px; padding: 14px 16px; border-radius: 10px; background: #17191C; color: #F4F4F0; font-family: var(--vp-font-family-mono); font-size: 15px; overflow-x: auto; white-space: pre; }
+.cmd { margin: 0; max-width: 680px; padding: 14px 16px; border-radius: 10px; background: #17191C; color: #F4F4F0; font-family: var(--vp-font-family-mono); font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .cmd span { color: #A3AAB5; }
+.sub a { text-decoration: underline; text-underline-offset: 2px; }
 .dark .cmd { background: #000; border: 1px solid var(--vp-c-divider); }
 
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }

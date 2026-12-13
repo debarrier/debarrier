@@ -52,7 +52,7 @@ saved only for stops with a focus issue.
 
 ## Code
 
-| File | |
+| File | What it does |
 | --- | --- |
 | `src/cli/index.ts` | Arguments, browser start, writing the report |
 | `src/tab-walk/walk.ts` | The loop above |
