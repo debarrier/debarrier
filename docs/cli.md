@@ -6,7 +6,7 @@
 
 | Option | Default | |
 | --- | --- | --- |
-| `--out <dir>` | `debarrier-report` | Folder for `report.md`, `report.json` and screenshots |
+| `--out <dir>` | `debarrier-report` | Folder for `report.html`, `report.md`, `report.json` and screenshots |
 | `--max <n>` | `200` | Stop after this many tab stops |
 | `--width <px>` | `1280` | Viewport width |
 | `--height <px>` | `900` | Viewport height |

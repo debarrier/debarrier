@@ -43,7 +43,8 @@ Search the DOM for elements that look interactive but were never focusable
 
 ## Output
 
-`report.json` holds every stop and issue. `report.md` is generated from it. Screenshots are
+`report.json` holds every stop and issue. `report.md` and `report.html` are generated from
+it; `report.html` has the screenshots embedded, so it is a single file. Screenshots are
 saved only for stops with a focus issue.
 
 ## Code
@@ -55,3 +56,5 @@ saved only for stops with a focus issue.
 | `src/tab-walk/page-scripts.ts` | Functions that run inside the page |
 | `src/tab-walk/focus-diff.ts` | Screenshot comparison |
 | `src/tab-walk/report.ts` | Markdown report |
+| `src/tab-walk/report-html.ts` | HTML report |
+| `action.yml`, `action/` | The GitHub Action |

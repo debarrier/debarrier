@@ -33,16 +33,27 @@ debarrier tab-walk examples/demo-site/index.html --out report
 ```
 
 ```
-12 tab stops, 8 errors, 3 warnings. Report: report/report.md
+12 tab stops, 8 errors, 3 warnings. Report: report/report.html
 ```
 
 The report lists each issue with the WCAG criterion, the element and a screenshot, followed
 by the full tab order. The exit code is 1 when there are errors, so it can fail a CI job.
 
+## GitHub Action
+
+```yaml
+- uses: debarrier/debarrier@v0.3.0
+  with:
+    url: http://localhost:3000/
+```
+
+See [GitHub Action](docs/github-action.md) for a full workflow.
+
 ## Docs
 
 - [Getting started](docs/getting-started.md)
 - [Command line](docs/cli.md)
+- [GitHub Action](docs/github-action.md)
 - [Checks](docs/checks/): what each check finds, how, and its limits
 - [How it works](docs/how-it-works.md)
 - [Decisions](docs/decisions/)

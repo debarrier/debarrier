@@ -15,8 +15,8 @@ See [decision 0001](decisions/0001-checks-without-ai.md).
 - [x] Tests that run tab-walk on the demo page and expect the planted barriers
 - [ ] Shift+Tab walk, to find traps that only work in one direction
 - [ ] Phone viewport in the same run
-- [ ] HTML report with the screenshots inline
-- [ ] GitHub Action that runs tab-walk and uploads the report
+- [x] HTML report with the screenshots inline
+- [x] GitHub Action that runs tab-walk and uploads the report
 - [x] First release `0.1.0` on npm
 - [ ] Zenodo DOI for releases
 

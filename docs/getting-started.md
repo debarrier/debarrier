@@ -7,15 +7,17 @@ debarrier tab-walk https://example.org --out report
 ```
 
 debarrier opens the page in Chromium, presses Tab until focus returns to the start, gets
-stuck, or reaches 200 stops, and writes three things to `report/`:
+stuck, or reaches 200 stops, and writes to `report/`:
 
-- `report.md` — issues and tab order, readable on GitHub
+- `report.html` — one file with the issues, their screenshots and the tab order, to open in
+  a browser or send to someone
+- `report.md` — the same, readable on GitHub
 - `report.json` — the same data for scripts
 - `stop-NNN.png` — the element as it looked when focused, for every focus issue
 
 ## Read the report
 
-The report on the demo page starts like this:
+The issues on the demo page, as listed in `report.md`:
 
 | # | Level | Issue | WCAG | Details |
 | --- | --- | --- | --- | --- |

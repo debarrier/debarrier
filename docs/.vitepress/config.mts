@@ -46,7 +46,7 @@ export default defineConfig({
   themeConfig: {
     logo: { src: '/logo.svg', alt: '' },
     nav: [
-      { text: 'Docs', link: '/getting-started', activeMatch: '^/(getting-started|cli|how-it-works|development)' },
+      { text: 'Docs', link: '/getting-started', activeMatch: '^/(getting-started|cli|github-action|how-it-works|development)' },
       { text: 'Checks', link: '/checks/', activeMatch: '^/checks/' },
       { text: 'Changelog', link: '/changelog' },
     ],
@@ -54,6 +54,7 @@ export default defineConfig({
       { items: [
         { text: 'Getting started', link: '/getting-started' },
         { text: 'Command line', link: '/cli' },
+        { text: 'GitHub Action', link: '/github-action' },
       ] },
       { text: 'Checks', items: [
         { text: 'Overview', link: '/checks/' },

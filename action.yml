@@ -1,0 +1,88 @@
+name: debarrier tab-walk
+description: Walk pages with the keyboard and report accessibility barriers. Fails the job on errors.
+author: debarrier
+branding:
+  icon: check-square
+  color: blue
+
+inputs:
+  url:
+    description: One or more pages to walk, one per line. https://, http://localhost or a file path.
+    required: true
+  fail-on:
+    description: "When to fail the job: error, warning or never."
+    default: error
+  max:
+    description: Maximum tab stops per page.
+    default: '200'
+  width:
+    description: Viewport width in CSS pixels.
+    default: '1280'
+  height:
+    description: Viewport height in CSS pixels.
+    default: '900'
+  out:
+    description: Folder for the reports.
+    default: debarrier-report
+  upload:
+    description: Upload the reports as a workflow artifact.
+    default: 'true'
+  artifact:
+    description: Name of the uploaded artifact. Use a different one for each step.
+    default: debarrier-report
+  version:
+    description: debarrier version from npm. Empty means the version of this action.
+    default: ''
+
+outputs:
+  errors:
+    description: Errors on all pages together.
+    value: ${{ steps.walk.outputs.errors }}
+  warnings:
+    description: Warnings on all pages together.
+    value: ${{ steps.walk.outputs.warnings }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install debarrier and Chromium
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: bash "$ACTION_PATH/action/install.sh"
+
+    - name: Walk
+      id: walk
+      shell: bash
+      env:
+        URLS: ${{ inputs.url }}
+        OUT: ${{ inputs.out }}
+        MAX: ${{ inputs.max }}
+        WIDTH: ${{ inputs.width }}
+        HEIGHT: ${{ inputs.height }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: bash "$ACTION_PATH/action/walk.sh"
+
+    - name: Upload reports
+      if: always() && inputs.upload == 'true' && steps.walk.outcome != 'skipped'
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: ${{ inputs.artifact }}
+        path: ${{ inputs.out }}
+        if-no-files-found: ignore
+
+    - name: Result
+      shell: bash
+      env:
+        FAIL_ON: ${{ inputs.fail-on }}
+        ERRORS: ${{ steps.walk.outputs.errors }}
+        WARNINGS: ${{ steps.walk.outputs.warnings }}
+      run: |
+        echo "$ERRORS errors, $WARNINGS warnings"
+        case "$FAIL_ON" in
+          never) exit 0 ;;
+          warning) [ "$ERRORS" = 0 ] && [ "$WARNINGS" = 0 ] ;;
+          error) [ "$ERRORS" = 0 ] ;;
+          *) echo "::error::fail-on must be error, warning or never"; exit 1 ;;
+        esac

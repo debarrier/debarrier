@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium, type Browser } from 'playwright';
 import { tabWalk } from '../tab-walk/walk.js';
 import { toMarkdown } from '../tab-walk/report.js';
+import { readFrom, toHtml } from '../tab-walk/report-html.js';
 
 const usage = `Usage: debarrier tab-walk <url> [options]
 
@@ -13,12 +14,18 @@ Presses Tab through a page and reports elements without an accessible name,
 missing or weak focus indicators, keyboard traps and controls Tab cannot reach.
 
 Options:
-  --out <dir>      where to write report.md, report.json and screenshots (default: debarrier-report)
+  --out <dir>      where to write report.html, report.md, report.json and screenshots
+                   (default: debarrier-report)
   --max <n>        maximum tab stops (default: 200)
   --width <px>     viewport width (default: 1280)
   --height <px>    viewport height (default: 900)
   --cdp <url>      connect to a running Chrome instead of launching one
   --headed         show the browser window`;
+
+async function version(): Promise<string> {
+  const pkg = fileURLToPath(new URL('../../package.json', import.meta.url));
+  return JSON.parse(await readFile(pkg, 'utf8')).version;
+}
 
 async function main() {
   const { values, positionals } = parseArgs({
@@ -55,8 +62,9 @@ async function main() {
     const result = await tabWalk(page, { maxStops: Number(values.max), outDir: values.out! });
     await writeFile(join(values.out!, 'report.json'), JSON.stringify(result, null, 2));
     await writeFile(join(values.out!, 'report.md'), toMarkdown(result));
+    await writeFile(join(values.out!, 'report.html'), await toHtml(result, readFrom(values.out!), { version: await version() }));
     const errors = result.issues.filter((i) => i.level === 'error').length;
-    console.log(`${result.stops.length} tab stops, ${errors} errors, ${result.issues.length - errors} warnings. Report: ${join(values.out!, 'report.md')}`);
+    console.log(`${result.stops.length} tab stops, ${errors} errors, ${result.issues.length - errors} warnings. Report: ${join(values.out!, 'report.html')}`);
     process.exitCode = errors ? 1 : 0;
   } finally {
     await page.close();

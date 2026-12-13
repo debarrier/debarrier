@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `report.html`: one file with the issues, their screenshots and the tab order.
+- GitHub Action: runs tab-walk on one or more pages, shows the issues on the job page,
+  uploads the reports and fails the job on errors.
+
 ## 0.2.0 (2026-12-13)
 
 - New check: focus obscured by another element, such as a fixed banner (WCAG 2.4.11).
