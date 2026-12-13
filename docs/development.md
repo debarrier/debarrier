@@ -53,7 +53,10 @@ npm run docs:build && npx vitepress preview docs --port 4178
 debarrier tab-walk http://localhost:4178/
 ```
 
-To publish, with access to the Cloudflare account that holds the domain:
+A push to `main` that changes the docs publishes the site
+(`.github/workflows/site.yml`), then checks that the main pages answer. It needs the
+repository secret `CLOUDFLARE_API_TOKEN`. To publish by hand, with access to the Cloudflare
+account that holds the domain:
 
 ```sh
 npm run docs:build && npx wrangler deploy

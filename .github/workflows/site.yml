@@ -1,0 +1,42 @@
+name: site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/**
+      - examples/demo-site/**
+      - CHANGELOG.md
+      - wrangler.jsonc
+      - package.json
+      - package-lock.json
+      - .github/workflows/site.yml
+  workflow_dispatch:
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run docs:build
+      - run: npx --yes wrangler@4 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 80a60868ca7c6e52133e151e26d4b2f0
+      - name: Check the live site
+        run: |
+          sleep 10
+          for p in / /getting-started /checks/ /demo/; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://debarrier.dev$p")
+            echo "$p $code"
+            test "$code" = 200
+          done
