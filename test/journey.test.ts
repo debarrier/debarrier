@@ -77,7 +77,14 @@ test('a form a keyboard user can finish: every step passes, with no issues', asy
 test('a control that only answers the mouse: Enter does nothing', async () => {
   const r = await play('test/fixtures/journeys/save-for-later.yml');
   assert.deepEqual(statuses(r), ['stuck no-effect']);
-  assert.match(r.steps[0].stuck!.message, /After pressing Enter on button "Save for later"/);
+  assert.match(r.steps[0].stuck!.message, /Pressing Enter on button "Save for later" changed nothing on the page/);
+});
+
+test('a key that works but shows something else: the journey is out of date, not a barrier', async () => {
+  const journey = parseJourney('name: x\nurl: x\nsteps:\n  - focus: { role: button, name: Book }\n    press: Enter\n    expect: { text: Cancelled }');
+  const r = await playJourney(journey, resolve('test/fixtures/journey-form.html'));
+  assert.deepEqual(statuses(r), ['stuck not-found']);
+  assert.match(r.steps[0].stuck!.message, /changed the page/);
 });
 
 test('an element that is not on the page is "not found", not a barrier', async () => {

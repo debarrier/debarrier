@@ -75,7 +75,6 @@ async function main() {
   if (values.cdp) browser = await chromium.connectOverCDP(values.cdp);
   else browser = await chromium.launch({ headless: !values.headed });
 
-  const context = values.cdp ? browser.contexts()[0] : await browser.newContext();
   const ver = await version();
   const sizes = [{ width: Number(values.width), height: Number(values.height), sub: '' }];
   if (values.phone) sizes.push({ width: 390, height: 844, sub: 'phone' });
@@ -94,6 +93,9 @@ async function main() {
     for (const job of jobs) {
       for (const size of sizes) {
         const out = size.sub ? join(job.out, size.sub) : job.out;
+        // A fresh session for every run, so cookies from one journey or size never carry
+        // over to the next. With --cdp the running Chrome's own session is used on purpose.
+        const context = values.cdp ? browser.contexts()[0] : await browser.newContext();
         const page = await context.newPage();
         try {
           await page.setViewportSize({ width: size.width, height: size.height });
@@ -119,6 +121,7 @@ async function main() {
           }
         } finally {
           await page.close();
+          if (!values.cdp) await context.close();
         }
       }
     }

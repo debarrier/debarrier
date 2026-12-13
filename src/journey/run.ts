@@ -208,22 +208,42 @@ async function runStep(page: Page, step: Step, r: StepResult, opts: { outDir: st
     }
   }
 
+  // Whether the key changed anything: a new address, a new document, or a change in this one.
+  let changed: () => Promise<{ any: boolean; url: string }> = async () => ({ any: false, url: page.url() });
   if (step.press) {
+    const before = page.url();
+    await page
+      .evaluate(() => {
+        const w = window as unknown as { __dbMut?: number };
+        w.__dbMut = 0;
+        new MutationObserver((m) => (w.__dbMut! += m.length)).observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+      })
+      .catch(() => {});
     await page.keyboard.press(step.press);
     await page.waitForTimeout(300);
     await page.waitForLoadState('load').catch(() => {});
+    changed = async () => {
+      const url = page.url();
+      const mutations = await page.evaluate(() => (window as unknown as { __dbMut?: number }).__dbMut).catch(() => undefined);
+      // A new document has no counter: the key loaded a page.
+      return { any: url !== before || mutations === undefined || mutations > 0, url };
+    };
   }
 
   if (step.expect) {
     if (!(await waitFor(page, step.expect, opts.expectTimeout ?? 5000))) {
       const what = describeExpectation(step.expect);
-      if (step.press) {
+      const c = await changed();
+      if (step.press && !c.any) {
         return {
           kind: 'no-effect',
           wcag: '2.1.1',
-          message: `After pressing ${step.press}${on}, ${what} did not appear. If a click does it, the control only answers the mouse.`,
+          message: `Pressing ${step.press}${on} changed nothing on the page, and ${what} did not appear. If a click does it, the control only answers the mouse.`,
           selector: r.landedOn?.selector,
         };
+      }
+      if (step.press) {
+        return { kind: 'not-found', message: `Pressing ${step.press}${on} changed the page (now at ${c.url}), but ${what} did not appear. Check this step against the page.` };
       }
       return { kind: 'not-found', message: `Expected ${what}, but it did not appear.` };
     }

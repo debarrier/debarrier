@@ -64,7 +64,8 @@ The journey stops at the first step that cannot be finished, and says why:
 
 ### The key did nothing
 
-After the key in `press`, what `expect` waits for did not appear. Most often the control
+After the key in `press`, nothing on the page changed and what `expect` waits for did not
+appear. Most often the control
 answers a mouse click but not Enter or Space: a `<div>` or `<span>` with a click handler
 and no key handler, or a handler on `mousedown`. Typing that does not change a field's
 value is reported the same way.
@@ -74,8 +75,8 @@ Space for buttons) as well.
 
 ### Not found
 
-The element is not on the page at all, or `expect` did not appear after a step without a
-key press. This is not reported as a barrier: the page may have changed, or the journey
+The element is not on the page at all, or `expect` did not appear although the key changed
+the page (it loaded another page, or something on it changed). This is not reported as a barrier: the page may have changed, or the journey
 file is out of date. Check the step against the page.
 
 ## On the way
@@ -88,7 +89,9 @@ do not stop the journey.
 
 `journey.html` (one file, screenshots embedded), `journey.md` and `journey.json`. When a
 journey gets stuck, the report has a screenshot of the page at that moment. With several
-journey files, each gets its own folder, named after the file.
+journey files, each gets its own folder, named after the file. Each journey starts in a
+fresh browser session, so cookies from one never carry over to the next; with `--cdp`, the
+running Chrome's own session is used.
 
 The exit code is 1 when a journey gets stuck or an error is found on the way.
 
