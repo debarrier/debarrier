@@ -52,3 +52,11 @@ Before a change to the site's styles, run tab-walk on it:
 npm run docs:build && npx vitepress preview docs --port 4178
 debarrier tab-walk http://localhost:4178/
 ```
+
+To publish, with access to the Cloudflare account that holds the domain:
+
+```sh
+npm run docs:build && npx wrangler deploy
+```
+
+`wrangler.jsonc` serves the build folder as static files on debarrier.dev.

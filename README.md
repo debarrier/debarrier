@@ -1,6 +1,7 @@
 # debarrier
 
-Finds keyboard and screen-reader barriers by using a page the way a keyboard user does.
+Finds the barriers that stop people on a website, starting with the keyboard.
+Docs: [debarrier.dev](https://debarrier.dev)
 
 `debarrier tab-walk` presses Tab through a page and reports:
 
