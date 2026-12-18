@@ -4,6 +4,10 @@
 
 - Pages with smooth scrolling no longer show false "focus off screen" errors: debarrier
   waits until the page has stopped scrolling to the focused element before measuring it.
+- Tabs, radio groups, menus, list boxes and trees where Tab reaches one item and the arrow
+  keys the others are no longer reported as "not reachable". debarrier presses the arrow
+  keys to check, and reports the group only when they do not move focus. On the W3C's own
+  example pages for tabs, radio groups and menubars this removes 10 false errors.
 
 ## 0.5.0 (2026-12-13)
 

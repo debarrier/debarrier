@@ -19,6 +19,8 @@ export interface Candidate {
   name: string;
   selector: string;
   reason: string;
+  /** Set when the element is one item of a group (tab list, radio group, menu...) where another item can be reached with Tab. */
+  group?: number;
 }
 
 export function describeActive(): StopInfo {
@@ -160,6 +162,23 @@ export function findUnreachable(): Candidate[] {
     const s = getComputedStyle(e);
     return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
   };
+  // In these groups Tab reaches one item and the arrow keys the others. walk.ts tests the keys.
+  const groupRoles: Record<string, string> = {
+    tab: '[role="tablist"]', radio: '[role="radiogroup"]', menuitem: '[role="menu"], [role="menubar"]',
+    option: '[role="listbox"]', treeitem: '[role="tree"]',
+  };
+  const w = window as unknown as { __dbGroups?: { entry: HTMLElement; items: Element[] }[] };
+  w.__dbGroups = [];
+  const groupOf = (e: Element, role: string): number | undefined => {
+    const container = groupRoles[role] ? e.closest(groupRoles[role]) : null;
+    if (!container) return undefined;
+    const items = [...container.querySelectorAll(`[role="${role}"]`)].filter(visible);
+    const entry = items.find(focusable) as HTMLElement | undefined;
+    if (!entry) return undefined;
+    let i = w.__dbGroups!.findIndex((g) => g.entry === entry);
+    if (i < 0) i = w.__dbGroups!.push({ entry, items }) - 1;
+    return i;
+  };
   const out: Candidate[] = [];
   const seen = new Set<Element>();
   const consider = (e: Element, reason: string) => {
@@ -176,6 +195,7 @@ export function findUnreachable(): Candidate[] {
       name: (e.getAttribute('aria-label') ?? (e as HTMLElement).innerText ?? '').replace(/\s+/g, ' ').trim().slice(0, 80),
       selector: '',
       reason,
+      group: groupOf(e, e.getAttribute('role') ?? ''),
     });
   };
   for (const role of roles) document.querySelectorAll(`[role="${role}"]`).forEach((e) => consider(e, `role="${role}" but not focusable`));
@@ -184,4 +204,18 @@ export function findUnreachable(): Candidate[] {
     if (getComputedStyle(e).cursor === 'pointer') consider(e, '<a> without href used as a control');
   });
   return out;
+}
+
+/** Focuses the item of group `i` that Tab reaches (see findUnreachable). */
+export function focusGroupEntry(i: number): void {
+  const w = window as unknown as { __dbGroups?: { entry: HTMLElement; items: Element[] }[] };
+  w.__dbGroups?.[i]?.entry.focus();
+}
+
+/** Whether focus has moved from the entry of group `i` to another of its items. */
+export function focusMovedInGroup(i: number): boolean {
+  const w = window as unknown as { __dbGroups?: { entry: HTMLElement; items: Element[] }[] };
+  const g = w.__dbGroups?.[i];
+  const a = document.activeElement;
+  return !!g && !!a && a !== g.entry && g.items.some((e) => e === a || e.contains(a));
 }

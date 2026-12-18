@@ -2,7 +2,7 @@ import type { Page } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { compareFocus, type FocusDiff } from './focus-diff.js';
-import { describeActive, findUnreachable, type Candidate, type StopInfo } from './page-scripts.js';
+import { describeActive, findUnreachable, focusGroupEntry, focusMovedInGroup, type Candidate, type StopInfo } from './page-scripts.js';
 
 export interface Stop extends StopInfo {
   index: number;
@@ -154,11 +154,28 @@ export async function tabWalk(page: Page, opts: { maxStops: number; outDir: stri
   }
 
   const unreachable: Candidate[] = await page.evaluate(findUnreachable);
+  const arrowsWork = new Map<number, boolean>();
   for (const c of unreachable) {
+    if (c.group !== undefined) {
+      if (!arrowsWork.has(c.group)) arrowsWork.set(c.group, await arrowKeysMove(page, c.group));
+      if (arrowsWork.get(c.group)) continue;
+      issues.push({ kind: 'not-reachable', level: 'error', wcag: '2.1.1', message: `${c.tag}[role=${c.role}] "${c.name}": Tab reaches another ${c.role} in its group, but the arrow keys do not move focus to this one.` });
+      continue;
+    }
     issues.push({ kind: 'not-reachable', level: 'error', wcag: '2.1.1', message: `${c.tag}${c.role ? `[role=${c.role}]` : ''} "${c.name}": ${c.reason}.` });
   }
 
   return { url: page.url(), viewport: page.viewportSize() ?? undefined, stops, issues, endedBy, backward };
+}
+
+/** Whether an arrow key moves focus from the item Tab reaches in a group to another item of it. */
+async function arrowKeysMove(page: Page, group: number): Promise<boolean> {
+  for (const key of ['ArrowRight', 'ArrowDown']) {
+    await page.evaluate(focusGroupEntry, group);
+    await page.keyboard.press(key);
+    if (await page.evaluate(focusMovedInGroup, group)) return true;
+  }
+  return false;
 }
 
 /** Checks the focused element: position, size, cover, focus indicator and name. */

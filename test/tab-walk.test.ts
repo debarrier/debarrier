@@ -71,6 +71,12 @@ test('demo site on a phone: the menu that slides off screen is reported too', as
   ]);
 });
 
+test('tab lists: arrow keys that reach the other tabs pass, arrow keys that do nothing are reported', async () => {
+  const r = await walk('test/fixtures/arrow-groups.html');
+  assert.deepEqual(summary(r), ['error not-reachable Details']);
+  assert.match(r.issues[0].message, /arrow keys do not move focus/);
+});
+
 test('clean page with a frame and an image map: no issues, focus wraps back to the start', async () => {
   const r = await walk('test/fixtures/clean.html');
   assert.deepEqual(summary(r), []);

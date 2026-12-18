@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tab lists</title>
+<style>
+  [role=tab] { display: inline-block; padding: 4px 8px; border: 1px solid #333; }
+  [role=tab]:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tab lists</h1>
+
+  <h2>Arrow keys move between the tabs</h2>
+  <div role="tablist" aria-label="Record" id="good">
+    <span role="tab" tabindex="0" aria-selected="true">Holdings</span>
+    <span role="tab" tabindex="-1" aria-selected="false">Description</span>
+    <span role="tab" tabindex="-1" aria-selected="false">Comments</span>
+  </div>
+
+  <h2>Only the first tab can be reached</h2>
+  <div role="tablist" aria-label="Broken">
+    <span role="tab" tabindex="0" aria-selected="true">Overview</span>
+    <span role="tab" tabindex="-1" aria-selected="false">Details</span>
+  </div>
+</main>
+<script>
+  // Roving tabindex for the first tab list only.
+  const tabs = [...document.querySelectorAll('#good [role=tab]')];
+  document.getElementById('good').addEventListener('keydown', (e) => {
+    const i = tabs.indexOf(document.activeElement);
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    const t = tabs[(next + tabs.length) % tabs.length];
+    tabs.forEach((x) => { x.tabIndex = x === t ? 0 : -1; x.setAttribute('aria-selected', x === t); });
+    t.focus();
+  });
+</script>
+</body>
+</html>
