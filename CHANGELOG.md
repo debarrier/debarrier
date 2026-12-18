@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 (2026-12-19)
 
 - Pages with smooth scrolling no longer show false "focus off screen" errors: debarrier
   waits until the page has stopped scrolling to the focused element before measuring it.

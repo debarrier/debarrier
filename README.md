@@ -59,7 +59,7 @@ keyboard user gets stuck. See [Journeys](docs/journeys.md).
 ## GitHub Action
 
 ```yaml
-- uses: debarrier/debarrier@v0.5.0
+- uses: debarrier/debarrier@v0.5.1
   with:
     url: http://localhost:3000/
 ```

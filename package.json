@@ -1,6 +1,6 @@
 {
   "name": "debarrier",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Finds keyboard and screen-reader barriers by using a page the way a keyboard user does.",
   "type": "module",
   "license": "Apache-2.0",
