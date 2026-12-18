@@ -68,6 +68,7 @@ export default defineConfig({
         { text: 'Keyboard trap', link: '/checks/keyboard-trap' },
       ] },
       { text: 'Project', items: [
+        { text: 'Found with debarrier', link: '/found' },
         { text: 'How it works', link: '/how-it-works' },
         { text: 'Development', link: '/development' },
         { text: 'Decisions', link: '/decisions/0001-checks-without-ai' },
