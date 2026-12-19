@@ -28,7 +28,10 @@ export function describeActive(): StopInfo {
   w.__dbIds ??= new WeakMap();
   w.__dbEls ??= new Map();
   w.__dbNext ??= 1;
-  const el = document.activeElement ?? document.body;
+  // Inside a web component, document.activeElement is the component itself; the element
+  // that has focus is in its shadow root.
+  let el: Element = document.activeElement ?? document.body;
+  while (el.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
   w.__dbLast = el;
   let id = w.__dbIds.get(el);
   if (id === undefined) {
@@ -102,7 +105,7 @@ export function describeActive(): StopInfo {
         break;
       }
       let part = cur.tagName.toLowerCase();
-      const parent: Element | null = cur.parentElement;
+      const parent: Element | null = cur.parentElement ?? ((cur.parentNode as ShadowRoot | null)?.host ?? null);
       if (parent) {
         const same = [...parent.children].filter((c) => c.tagName === cur!.tagName);
         if (same.length > 1) part += `:nth-of-type(${same.indexOf(cur) + 1})`;
@@ -130,7 +133,12 @@ export function describeActive(): StopInfo {
   if (inViewport && box === el) {
     const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
     const ownLabel = [...((el as HTMLInputElement).labels ?? [])].some((l) => l.contains(top));
-    if (top && top !== el && !el.contains(top) && !top.contains(el) && !ownLabel) {
+    // contains() does not look into shadow roots, so climb from el through each host.
+    const holds = (outer: Element, inner: Element): boolean => {
+      for (let n: Node | null = inner; n; n = n.parentNode ?? (n as ShadowRoot).host ?? null) if (n === outer) return true;
+      return false;
+    };
+    if (top && top !== el && !holds(el, top) && !holds(top, el) && !ownLabel) {
       obscuredBy = selectorOf(top);
     }
   }

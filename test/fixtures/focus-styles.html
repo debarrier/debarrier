@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Focus styles</title>
+<style>
+  body { font: 18px/1.5 sans-serif; margin: 2rem; }
+  a { color: #0b4f8a; text-decoration: none; outline: none; }
+  nav a { display: block; width: 14rem; padding: .5rem 1rem; border-left: 4px solid transparent; }
+  .underline:focus { text-decoration: underline; }
+  .bar:focus { border-left-color: #0b4f8a; }
+</style>
+<script>
+  // A skip link inside a web component, like the <skip-to-content> some sites use.
+  customElements.define('skip-link', class extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: 'open' }).innerHTML = `
+        <style>
+          a { position: absolute; left: -999px; top: 0; padding: .5rem 1rem; background: #fff; color: #0b4f8a; }
+          a:focus { left: 0; outline: 3px solid #0b4f8a; }
+        </style>
+        <a href="#main">Skip to content</a>`;
+    }
+  });
+</script>
+</head>
+<body>
+  <skip-link></skip-link>
+  <main id="main">
+    <p><a class="underline" href="#a">Opening hours and holidays</a></p>
+    <nav>
+      <a class="bar" href="#b">Catalogue</a>
+    </nav>
+    <p><a class="nothing" href="#c">Contact the library</a></p>
+  </main>
+</body>
+</html>

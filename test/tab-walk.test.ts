@@ -119,3 +119,13 @@ test('HTML report: lists every issue with its screenshot, and passes tab-walk it
   const self = await walk(file);
   assert.deepEqual(summary(self), []);
 });
+
+test('focus styles: an underline or side bar is weak, a web component skip link is on screen', async () => {
+  const r = await walk('test/fixtures/focus-styles.html');
+  assert.equal(r.stops[0]?.name, 'Skip to content');
+  assert.deepEqual(summary(r), [
+    'error focus-not-visible Contact the library',
+    'warning focus-weak Catalogue',
+    'warning focus-weak Opening hours and holidays',
+  ]);
+});

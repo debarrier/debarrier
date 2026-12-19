@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- A focus indicator that is only an underline, or a bar along one side, is rated "weak"
+  instead of "not visible". It changes fewer pixels than an outline, but it can be seen.
+- Inside web components, debarrier checks the element in the shadow root that has focus.
+  A skip link built as a component, such as `<skip-to-content>`, was reported as off
+  screen with no name, because the component itself has no box.
+
 ## 0.5.1 (2026-12-19)
 
 - Pages with smooth scrolling no longer show false "focus off screen" errors: debarrier

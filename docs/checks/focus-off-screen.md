@@ -14,6 +14,9 @@ when it lies completely outside the viewport (the browser normally scrolls focus
 elements into view), or when it is smaller than 4px in either direction, which is how
 "visually hidden" CSS looks.
 
+When focus is inside a web component, debarrier measures the element in its shadow root
+that has focus, not the component around it.
+
 ## Example from the demo page
 
 A skip link moved off screen and never brought back:

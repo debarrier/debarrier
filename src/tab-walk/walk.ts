@@ -213,13 +213,13 @@ export async function checkStop(page: Page, info: StopInfo, index: number, outDi
     });
   } else {
     const focused = await shotAround(page, info.rect);
-    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.evaluate(() => ((window as unknown as { __dbLast?: HTMLElement }).__dbLast)?.blur());
     await page.waitForTimeout(150);
     const unfocused = await shotAround(page, info.rect);
     await page.evaluate(() => ((window as unknown as { __dbLast?: HTMLElement }).__dbLast)?.focus());
     await page.waitForTimeout(100);
     if (focused && unfocused) {
-      stop.focus = compareFocus(focused, unfocused, info.perimeter, scale);
+      stop.focus = compareFocus(focused, unfocused, info.perimeter, scale, info.rect);
       if (stop.focus.visibility !== 'visible') {
         const file = `${prefix}${String(index).padStart(3, '0')}.png`;
         await writeFile(join(outDir, file), focused);

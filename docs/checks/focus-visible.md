@@ -14,10 +14,14 @@ At each tab stop debarrier takes a screenshot of the element plus 8px around it,
 focus, takes a second screenshot of the same area, and compares the two.
 
 - **not visible**: almost no pixels change (fewer than half a 1px outline around the element;
-  for a link that wraps over several lines, around each line)
+  for a link that wraps over several lines, around each line), and none of the change runs
+  along at least half the element's width or height
 - **weak**: pixels change, but fewer than a third of a 1px outline change with a contrast of
   at least 3:1 between the focused and unfocused state
 - otherwise **visible**
+
+An underline or a bar along one side that appears on focus changes fewer pixels than an
+outline would, but it can be seen, so it is rated **weak** rather than not visible.
 
 It looks at the rendered result, so it works for any technique: `outline`, `box-shadow`,
 borders, background colour, underline.
