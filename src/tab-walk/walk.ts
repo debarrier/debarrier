@@ -159,10 +159,10 @@ export async function tabWalk(page: Page, opts: { maxStops: number; outDir: stri
     if (c.group !== undefined) {
       if (!arrowsWork.has(c.group)) arrowsWork.set(c.group, await arrowKeysMove(page, c.group));
       if (arrowsWork.get(c.group)) continue;
-      issues.push({ kind: 'not-reachable', level: 'error', wcag: '2.1.1', message: `${c.tag}[role=${c.role}] "${c.name}": Tab reaches another ${c.role} in its group, but the arrow keys do not move focus to this one.` });
+      issues.push({ kind: 'not-reachable', level: 'error', wcag: '2.1.1', message: `${c.tag}[role=${c.role}] "${c.name}": Tab reaches another ${c.role} in its group, but the arrow keys do not move focus to this one.` , selector: c.selector });
       continue;
     }
-    issues.push({ kind: 'not-reachable', level: 'error', wcag: '2.1.1', message: `${c.tag}${c.role ? `[role=${c.role}]` : ''} "${c.name}": ${c.reason}.` });
+    issues.push({ kind: 'not-reachable', level: 'error', wcag: '2.1.1', message: `${c.tag}${c.role ? `[role=${c.role}]` : ''} "${c.name}": ${c.reason}.` , selector: c.selector });
   }
 
   return { url: page.url(), viewport: page.viewportSize() ?? undefined, stops, issues, endedBy, backward };

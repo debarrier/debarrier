@@ -26,8 +26,31 @@ npx tsx benchmark/run.ts --pages benchmark/pages.example.csv --run smoke
 
 - `run.json`: debarrier, Chromium and Node versions, the mode, the user agent, the options
 - `results.csv`: one row per page and size: status (`ok`, `robots`, `blocked`, `error`), tab stops,
-  errors and warnings by check, axe-core violations, seconds
-- one folder per page and size: `page.html` as loaded, `axe.json`, debarrier's `report.json` and screenshots
+  errors and warnings by check, axe-core violations, how many findings axe-core also caught, seconds
+- one folder per page and size: `page.html` as loaded, `axe.json`, debarrier's `report.json` and
+  screenshots, and `matches.json`
+
+## Matching with axe-core
+
+Each debarrier finding is compared with axe-core's results on the same page load, by element and
+WCAG success criterion. axe runs first; the elements it names are looked up straight away and kept
+in the page, before the tab walk opens menus or moves anything. After the walk, each finding's
+element is looked up and compared with them by identity, so the two tools' selector styles do not
+matter. Shadow roots are followed; iframes are not compared.
+
+Each finding gets one verdict in `matches.json`:
+
+| Verdict | Meaning |
+| --- | --- |
+| `caught` | an axe violation on the same element, under the same success criterion |
+| `caught-nearby` | the same, on an element up to 3 levels above or below it |
+| `review` | axe only listed it as needing a manual check (incomplete), under the same criterion |
+| `missed` | the element was found, and axe reported nothing for that criterion on or near it |
+| `unresolved` | the element could not be picked out after the walk, so there is no comparison |
+
+Each verdict also lists the axe rules behind it, axe violations on or near the element under other
+criteria, and how many violations under the same criterion are elsewhere on the page. A person
+checks these when labelling; the verdict is where they start, not the result.
 
 ## Rules the runner keeps
 

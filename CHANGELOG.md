@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- "Not reachable" findings name the element with a CSS selector, like the other findings.
+- A selector that six steps do not pin to one element is made longer until it does.
+
 ## 0.5.3 (2026-12-21)
 
 - The first run on a machine downloads the Chromium that debarrier uses (about 200 MB), once.

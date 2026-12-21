@@ -14,6 +14,7 @@ import { chromium, type Browser } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
 import { tabWalk, type WalkResult } from '../dist/tab-walk/walk.js';
 import { allowed, robotsFromResponse } from './robots.ts';
+import { countVerdicts, keepAxeElements, matchIssues, relate, type AxeNode } from './match.ts';
 
 export const AGENT = 'debarrier-benchmark (+https://debarrier.dev/benchmark)';
 const VIEWPORTS = { desktop: { width: 1280, height: 900 }, phone: { width: 390, height: 844 } } as const;
@@ -78,9 +79,11 @@ type Status = 'ok' | 'robots' | 'blocked' | 'error';
 interface ResultRow {
   sample: string; platform: string; site: string; kind: string; url: string; viewport: string;
   status: Status; http: number | ''; stops: number | ''; ended_by: string; errors: number | ''; warnings: number | '';
-  by_kind: string; axe_violations: number | ''; axe_nodes: number | ''; seconds: number; dir: string; note: string;
+  by_kind: string; axe_violations: number | ''; axe_nodes: number | '';
+  caught: number | ''; caught_nearby: number | ''; review: number | ''; missed: number | ''; unresolved: number | '';
+  seconds: number; dir: string; note: string;
 }
-const COLUMNS: (keyof ResultRow)[] = ['sample', 'platform', 'site', 'kind', 'url', 'viewport', 'status', 'http', 'stops', 'ended_by', 'errors', 'warnings', 'by_kind', 'axe_violations', 'axe_nodes', 'seconds', 'dir', 'note'];
+const COLUMNS: (keyof ResultRow)[] = ['sample', 'platform', 'site', 'kind', 'url', 'viewport', 'status', 'http', 'stops', 'ended_by', 'errors', 'warnings', 'by_kind', 'axe_violations', 'axe_nodes', 'caught', 'caught_nearby', 'review', 'missed', 'unresolved', 'seconds', 'dir', 'note'];
 const csvCell = (v: unknown) => {
   const s = String(v ?? '');
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -88,7 +91,7 @@ const csvCell = (v: unknown) => {
 
 async function runOne(browser: Browser, row: PageRow, viewport: keyof typeof VIEWPORTS, dir: string, opts: { gapMs: number; maxStops: number; ua: string }): Promise<ResultRow> {
   const started = Date.now();
-  const base = { sample: row.sample, platform: row.platform, site: row.site, kind: row.kind, url: row.url, viewport, http: '' as const, stops: '' as const, ended_by: '', errors: '' as const, warnings: '' as const, by_kind: '', axe_violations: '' as const, axe_nodes: '' as const, dir, note: '' };
+  const base = { sample: row.sample, platform: row.platform, site: row.site, kind: row.kind, url: row.url, viewport, http: '' as const, stops: '' as const, ended_by: '', errors: '' as const, warnings: '' as const, by_kind: '', axe_violations: '' as const, axe_nodes: '' as const, caught: '' as const, caught_nearby: '' as const, review: '' as const, missed: '' as const, unresolved: '' as const, dir, note: '' };
   const done = (r: Partial<ResultRow> & { status: Status }): ResultRow => ({ ...base, ...r, seconds: Math.round((Date.now() - started) / 100) / 10 });
 
   const robots = await robotsCheck(row.url);
@@ -113,11 +116,24 @@ async function runOne(browser: Browser, row: PageRow, viewport: keyof typeof VIE
 
     // axe first: it only reads the page. The tab walk moves focus and opens things.
     const axe = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
-    const violations = axe.violations.map((v) => ({ id: v.id, impact: v.impact, tags: v.tags, help: v.help, nodes: v.nodes.map((n) => ({ target: n.target, html: n.html.slice(0, 300) })) }));
-    await writeFile(join(dir, 'axe.json'), JSON.stringify({ version: axe.testEngine.version, url: axe.url, violations, incomplete: axe.incomplete.map((v) => ({ id: v.id, nodes: v.nodes.length })) }, null, 2));
+    const short = (list: typeof axe.violations) => list.map((v) => ({ id: v.id, impact: v.impact, tags: v.tags, help: v.help, nodes: v.nodes.map((n) => ({ target: n.target, html: n.html.slice(0, 300) })) }));
+    const violations = short(axe.violations);
+    await writeFile(join(dir, 'axe.json'), JSON.stringify({ version: axe.testEngine.version, url: axe.url, violations, incomplete: short(axe.incomplete) }, null, 2));
+    const axeNodes: AxeNode[] = [
+      ...axe.violations.flatMap((v) => v.nodes.map((n) => ({ rule: v.id, result: 'violation' as const, tags: v.tags, target: n.target as unknown[] }))),
+      ...axe.incomplete.flatMap((v) => v.nodes.map((n) => ({ rule: v.id, result: 'incomplete' as const, tags: v.tags, target: n.target as unknown[] }))),
+    ];
+    // Before the walk opens menus and moves things: keep the elements axe named.
+    await keepAxeElements(page, axeNodes);
 
     const walk: WalkResult = await tabWalk(page, { maxStops: opts.maxStops, outDir: dir });
     await writeFile(join(dir, 'report.json'), JSON.stringify(walk, null, 2));
+    const rel = await relate(page, walk.issues);
+    const matches = matchIssues(walk.issues, axeNodes, rel);
+    const verdicts = countVerdicts(matches);
+    // The page navigated during the walk if the kept elements are gone; then nothing can be compared.
+    const axeLost = axeNodes.length > 0 && rel.axeFound.length === 0;
+    await writeFile(join(dir, 'matches.json'), JSON.stringify({ axeNodes: axeNodes.length, axeFound: rel.axeFound.filter(Boolean).length, axeLost, verdicts, matches }, null, 2));
     const errors = walk.issues.filter((i) => i.level === 'error').length;
     const kinds = new Map<string, number>();
     for (const i of walk.issues) kinds.set(i.kind, (kinds.get(i.kind) ?? 0) + 1);
@@ -125,6 +141,8 @@ async function runOne(browser: Browser, row: PageRow, viewport: keyof typeof VIE
       status: 'ok', http, stops: walk.stops.length, ended_by: walk.endedBy, errors, warnings: walk.issues.length - errors,
       by_kind: [...kinds].map(([k, n]) => `${k}:${n}`).join(' '),
       axe_violations: violations.length, axe_nodes: violations.reduce((s, v) => s + v.nodes.length, 0),
+      caught: verdicts.caught, caught_nearby: verdicts['caught-nearby'], review: verdicts.review, missed: verdicts.missed, unresolved: verdicts.unresolved,
+      note: axeLost ? 'the page navigated during the walk; findings not compared with axe' : '',
     });
   } catch (err) {
     return done({ status: 'error', note: String(err instanceof Error ? err.message : err).split('\n')[0].slice(0, 200) });
@@ -177,7 +195,7 @@ async function main() {
         const dir = join(root, slug(row.sample), slug(row.site), `${slug(row.kind)}-${v}`);
         const r = await runOne(browser, row, v, dir, { gapMs: Number(values.gap) * 1000, maxStops: Number(values.max), ua });
         await appendFile(results, COLUMNS.map((c) => csvCell(r[c])).join(',') + '\n');
-        console.log(`${n + 1}/${rows.length} ${v.padEnd(7)} ${r.status.padEnd(7)} ${r.errors === '' ? '' : `${r.errors} errors, axe ${r.axe_violations}`} ${row.url}${r.note ? ` (${r.note})` : ''}`);
+        console.log(`${n + 1}/${rows.length} ${v.padEnd(7)} ${r.status.padEnd(7)} ${r.errors === '' ? '' : `${Number(r.errors) + Number(r.warnings)} findings, axe also caught ${Number(r.caught) + Number(r.caught_nearby)}, missed ${r.missed}`} ${row.url}${r.note ? ` (${r.note})` : ''}`);
       }
       if (values.wayback && /^https?:/.test(row.url)) {
         const w = await fetch(`https://web.archive.org/save/${row.url}`, { headers: { 'user-agent': AGENT }, signal: AbortSignal.timeout(90000) }).catch(() => null);

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Matching fixture</title>
+<style>
+  body { font: 16px/1.5 sans-serif; margin: 2rem; }
+  .plain:focus { outline: none; }
+  .fake { display: inline-block; padding: .25rem .5rem; background: #eee; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Matching fixture</h1>
+  <p>Each control below has one known barrier.</p>
+  <!-- no name: debarrier no-name (4.1.2), axe button-name (4.1.2) on the same element -->
+  <p><button id="nameless"></button></p>
+  <!-- focus removed: debarrier focus-not-visible (2.4.7); axe has no rule for it -->
+  <p><a class="plain" href="#a">Plain link</a></p>
+  <!-- not focusable: debarrier not-reachable (2.1.1); axe has no rule for it -->
+  <p><span class="fake" role="button" onclick="void 0">Fake button</span></p>
+  <!-- inside a shadow root: debarrier no-name, axe button-name, both through the shadow host -->
+  <p><icon-button></icon-button></p>
+</main>
+<script>
+  customElements.define('icon-button', class extends HTMLElement {
+    connectedCallback() { this.attachShadow({ mode: 'open' }).innerHTML = '<button></button>'; }
+  });
+</script>
+</body>
+</html>

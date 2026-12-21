@@ -96,10 +96,11 @@ export function describeActive(): StopInfo {
     return e.getAttribute('title') ?? (e as HTMLInputElement).placeholder ?? '';
   };
 
+  // Up to six steps, and longer when six do not pick out one element. Also in findUnreachable.
   const selectorOf = (e: Element): string => {
     const parts: string[] = [];
     let cur: Element | null = e;
-    while (cur && cur !== document.documentElement && parts.length < 6) {
+    while (cur && cur !== document.documentElement) {
       if (cur.id) {
         parts.unshift('#' + CSS.escape(cur.id));
         break;
@@ -112,6 +113,7 @@ export function describeActive(): StopInfo {
       }
       parts.unshift(part);
       cur = parent;
+      if (parts.length >= 6 && document.querySelectorAll(parts.join(' > ')).length === 1) break;
     }
     return parts.join(' > ');
   };
@@ -187,6 +189,27 @@ export function findUnreachable(): Candidate[] {
     if (i < 0) i = w.__dbGroups!.push({ entry, items }) - 1;
     return i;
   };
+  // The same as in describeActive: page functions are sent to the page one by one and cannot share helpers.
+  const selectorOf = (e: Element): string => {
+    const parts: string[] = [];
+    let cur: Element | null = e;
+    while (cur && cur !== document.documentElement) {
+      if (cur.id) {
+        parts.unshift('#' + CSS.escape(cur.id));
+        break;
+      }
+      let part = cur.tagName.toLowerCase();
+      const parent: Element | null = cur.parentElement ?? ((cur.parentNode as ShadowRoot | null)?.host ?? null);
+      if (parent) {
+        const same = [...parent.children].filter((c) => c.tagName === cur!.tagName);
+        if (same.length > 1) part += `:nth-of-type(${same.indexOf(cur) + 1})`;
+      }
+      parts.unshift(part);
+      cur = parent;
+      if (parts.length >= 6 && document.querySelectorAll(parts.join(' > ')).length === 1) break;
+    }
+    return parts.join(' > ');
+  };
   const out: Candidate[] = [];
   const seen = new Set<Element>();
   const consider = (e: Element, reason: string) => {
@@ -201,7 +224,7 @@ export function findUnreachable(): Candidate[] {
       tag: e.tagName.toLowerCase(),
       role: e.getAttribute('role') ?? '',
       name: (e.getAttribute('aria-label') ?? (e as HTMLElement).innerText ?? '').replace(/\s+/g, ' ').trim().slice(0, 80),
-      selector: '',
+      selector: selectorOf(e),
       reason,
       group: groupOf(e, e.getAttribute('role') ?? ''),
     });
