@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.2 (2026-12-21)
 
 - A focus indicator that is only an underline, or a bar along one side, is rated "weak"
   instead of "not visible". It changes fewer pixels than an outline, but it can be seen.
