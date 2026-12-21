@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
 import { readFile, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium, type Browser } from 'playwright';
@@ -33,6 +35,28 @@ Options:
 async function version(): Promise<string> {
   const pkg = fileURLToPath(new URL('../../package.json', import.meta.url));
   return JSON.parse(await readFile(pkg, 'utf8')).version;
+}
+
+const installCommand = `npx playwright install${process.platform === 'linux' ? ' --with-deps' : ''} chromium`;
+
+// The first run on a machine has no Chromium yet: download it once, then launch.
+async function launchChromium(headless: boolean): Promise<Browser> {
+  try {
+    return await chromium.launch({ headless });
+  } catch (err) {
+    if (!/executable doesn't exist/i.test(String(err instanceof Error ? err.message : err))) throw err;
+  }
+  // Without --headed only the headless shell is needed, which is half the size.
+  console.error(`debarrier runs pages in Chromium, which is not installed yet. Downloading it once (about ${headless ? 200 : 600} MB)...`);
+  const cli = join(dirname(createRequire(import.meta.url).resolve('playwright/package.json')), 'cli.js');
+  const args = headless ? ['install', '--only-shell', 'chromium'] : ['install', 'chromium'];
+  const install = spawnSync(process.execPath, [cli, ...args], { stdio: 'inherit' });
+  try {
+    if (install.status !== 0) throw new Error('download failed');
+    return await chromium.launch({ headless });
+  } catch {
+    throw new Error(`Could not install Chromium. Install it with:\n  ${installCommand}\nthen run debarrier again, or use --cdp to connect to a Chrome that is already running.`);
+  }
 }
 
 async function main() {
@@ -73,7 +97,7 @@ async function main() {
 
   let browser: Browser;
   if (values.cdp) browser = await chromium.connectOverCDP(values.cdp);
-  else browser = await chromium.launch({ headless: !values.headed });
+  else browser = await launchChromium(!values.headed);
 
   const ver = await version();
   const sizes = [{ width: Number(values.width), height: Number(values.height), sub: '' }];

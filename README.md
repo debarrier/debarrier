@@ -19,10 +19,11 @@ Node 20 or later.
 
 ```sh
 npm install -g debarrier
-npx playwright install chromium
 ```
 
 Or without installing: `npx debarrier tab-walk <url>`.
+
+The first run downloads the Chromium that debarrier uses (about 200 MB), once.
 
 ## Example
 
@@ -59,7 +60,7 @@ keyboard user gets stuck. See [Journeys](docs/journeys.md).
 ## GitHub Action
 
 ```yaml
-- uses: debarrier/debarrier@v0.5.2
+- uses: debarrier/debarrier@v0.5.3
   with:
     url: http://localhost:3000/
 ```

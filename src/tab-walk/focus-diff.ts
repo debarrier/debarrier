@@ -56,7 +56,9 @@ export function compareFocus(
       if (contrast(la, lb) >= 3) contrastPixels++;
     }
   }
-  const required = Math.max(8, Math.round(perimeter * scale));
+  // A 1px outline at device pixel ratio 2 is twice as long and twice as thick in screenshot
+  // pixels, so the count scales with the square of the ratio.
+  const required = Math.max(8, Math.round(perimeter * scale * scale));
   // Half the length leaves room for the gaps an underline leaves under descenders.
   const line =
     !!box &&

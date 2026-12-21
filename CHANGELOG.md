@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.3 (2026-12-21)
+
+- The first run on a machine downloads the Chromium that debarrier uses (about 200 MB), once.
+  Before, it stopped with Playwright's "Executable doesn't exist" error and no hint what to do.
+  If the download fails, debarrier prints the command to install it by hand.
+- Focus indicators get the same rating on high-density screens as on ordinary ones. At a device
+  pixel ratio of 2 the threshold was half as strict as it should be, so a weak indicator, such
+  as an underline, could be rated visible.
+
 ## 0.5.2 (2026-12-21)
 
 - A focus indicator that is only an underline, or a bar along one side, is rated "weak"

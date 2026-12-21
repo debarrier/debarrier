@@ -22,14 +22,16 @@ after(async () => {
   await browser.close();
 });
 
-async function walk(file: string, outDir?: string, size = { width: 1280, height: 900 }): Promise<WalkResult> {
-  const page = await context.newPage();
+async function walk(file: string, outDir?: string, size = { width: 1280, height: 900 }, scale = 1): Promise<WalkResult> {
+  const ctx = scale === 1 ? context : await browser.newContext({ deviceScaleFactor: scale });
+  const page = await ctx.newPage();
   try {
     await page.setViewportSize(size);
     await page.goto(pathToFileURL(resolve(file)).href);
     return await tabWalk(page, { maxStops: 50, outDir: outDir ?? (await mkdtemp(join(tmpdir(), 'debarrier-'))) });
   } finally {
     await page.close();
+    if (ctx !== context) await ctx.close();
   }
 }
 
@@ -128,4 +130,12 @@ test('focus styles: an underline or side bar is weak, a web component skip link 
     'warning focus-weak Catalogue',
     'warning focus-weak Opening hours and holidays',
   ]);
+});
+
+test('high-density screens: the same focus styles get the same rating at device pixel ratio 2', { skip: !!process.env.DEBARRIER_CDP }, async () => {
+  const one = summary(await walk('test/fixtures/focus-styles.html'));
+  const two = summary(await walk('test/fixtures/focus-styles.html', undefined, undefined, 2));
+  assert.deepEqual(two, one);
+  const demo = summary(await walk('examples/demo-site/index.html', undefined, undefined, 2));
+  assert.ok(demo.includes('warning focus-weak Contact'), 'the faint glow on the demo navigation stays weak');
 });
