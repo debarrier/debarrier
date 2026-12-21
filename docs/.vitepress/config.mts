@@ -69,6 +69,7 @@ export default defineConfig({
       ] },
       { text: 'Project', items: [
         { text: 'Found with debarrier', link: '/found' },
+        { text: 'Benchmark', link: '/benchmark' },
         { text: 'How it works', link: '/how-it-works' },
         { text: 'Development', link: '/development' },
         { text: 'Decisions', link: '/decisions/0001-checks-without-ai' },

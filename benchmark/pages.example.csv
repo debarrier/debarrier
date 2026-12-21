@@ -1,0 +1,5 @@
+sample,platform,site,url,kind
+# Local test pages; a path is read from this file's folder. Real samples are built from the source lists in the README.
+test,demo,demo-site,../examples/demo-site/index.html,home
+test,fixtures,focus-styles,../test/fixtures/focus-styles.html,home
+test,fixtures,clean,../test/fixtures/clean.html,home

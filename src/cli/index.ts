@@ -29,6 +29,7 @@ Options:
   --width <px>     viewport width (default: 1280)
   --height <px>    viewport height (default: 900)
   --phone          run again at 390x844, report in <out>/phone
+  --user-agent <s> the user agent string pages see (not with --cdp)
   --cdp <url>      connect to a running Chrome instead of launching one
   --headed         show the browser window`;
 
@@ -69,6 +70,7 @@ async function main() {
       height: { type: 'string', default: '900' },
       phone: { type: 'boolean', default: false },
       cdp: { type: 'string' },
+      'user-agent': { type: 'string' },
       headed: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
@@ -95,6 +97,8 @@ async function main() {
     }
   }
 
+  if (values.cdp && values['user-agent']) throw new Error('--user-agent cannot be used with --cdp: the running Chrome keeps its own.');
+
   let browser: Browser;
   if (values.cdp) browser = await chromium.connectOverCDP(values.cdp);
   else browser = await launchChromium(!values.headed);
@@ -119,7 +123,7 @@ async function main() {
         const out = size.sub ? join(job.out, size.sub) : job.out;
         // A fresh session for every run, so cookies from one journey or size never carry
         // over to the next. With --cdp the running Chrome's own session is used on purpose.
-        const context = values.cdp ? browser.contexts()[0] : await browser.newContext();
+        const context = values.cdp ? browser.contexts()[0] : await browser.newContext({ userAgent: values['user-agent'] });
         const page = await context.newPage();
         try {
           await page.setViewportSize({ width: size.width, height: size.height });

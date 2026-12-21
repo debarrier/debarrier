@@ -11,6 +11,7 @@
 | `--width <px>` | `1280` | Viewport width |
 | `--height <px>` | `900` | Viewport height |
 | `--phone` | | Walk the page again at 390×844; that report goes in `<out>/phone/` |
+| `--user-agent <s>` | Chromium's | The user agent string pages see. Not with `--cdp` |
 | `--cdp <url>` | | Use a running Chrome (for logged-in pages) instead of starting one |
 | `--headed` | | Show the browser window |
 | `-h`, `--help` | | Show usage |
