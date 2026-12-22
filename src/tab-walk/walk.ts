@@ -21,6 +21,8 @@ export interface Issue {
   stop?: number;
   selector?: string;
   screenshot?: string;
+  /** For focus findings: the same area without focus, to compare with `screenshot`. */
+  screenshotUnfocused?: string;
 }
 
 export interface WalkResult {
@@ -222,7 +224,9 @@ export async function checkStop(page: Page, info: StopInfo, index: number, outDi
       stop.focus = compareFocus(focused, unfocused, info.perimeter, scale, info.rect);
       if (stop.focus.visibility !== 'visible') {
         const file = `${prefix}${String(index).padStart(3, '0')}.png`;
+        const without = `${prefix}${String(index).padStart(3, '0')}-unfocused.png`;
         await writeFile(join(outDir, file), focused);
+        await writeFile(join(outDir, without), unfocused);
         stop.screenshot = file;
         issues.push({
           kind: stop.focus.visibility === 'none' ? 'focus-not-visible' : 'focus-weak',
@@ -235,13 +239,14 @@ export async function checkStop(page: Page, info: StopInfo, index: number, outDi
           stop: stop.index,
           selector: info.selector,
           screenshot: file,
+          screenshotUnfocused: without,
         });
       }
     }
   }
 
   if (NAMED_ROLES.has(info.role) && !info.name) {
-    issues.push({ kind: 'no-name', level: 'error', wcag: '4.1.2', message: `${info.role} has no accessible name.`, stop: stop.index, selector: info.selector });
+    issues.push({ kind: 'no-name', level: 'error', wcag: '4.1.2', message: `${info.role} has no accessible name.`, stop: stop.index, selector: info.selector, screenshot: stop.screenshot });
   }
   return { stop, issues };
 }

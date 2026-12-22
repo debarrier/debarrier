@@ -8,13 +8,14 @@
 
 import { parseArgs } from 'node:util';
 import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium, type Browser } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
 import { tabWalk, type WalkResult } from '../dist/tab-walk/walk.js';
 import { allowed, robotsFromResponse } from './robots.ts';
-import { countVerdicts, keepAxeElements, matchIssues, relate, type AxeNode } from './match.ts';
+import { csvCell } from './csv.ts';
+import { collectEvidence, countVerdicts, keepAxeElements, matchIssues, relate, type AxeNode } from './match.ts';
 
 export const AGENT = 'debarrier-benchmark (+https://debarrier.dev/benchmark)';
 const VIEWPORTS = { desktop: { width: 1280, height: 900 }, phone: { width: 390, height: 844 } } as const;
@@ -84,10 +85,6 @@ interface ResultRow {
   seconds: number; dir: string; note: string;
 }
 const COLUMNS: (keyof ResultRow)[] = ['sample', 'platform', 'site', 'kind', 'url', 'viewport', 'status', 'http', 'stops', 'ended_by', 'errors', 'warnings', 'by_kind', 'axe_violations', 'axe_nodes', 'caught', 'caught_nearby', 'review', 'missed', 'unresolved', 'seconds', 'dir', 'note'];
-const csvCell = (v: unknown) => {
-  const s = String(v ?? '');
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
 
 async function runOne(browser: Browser, row: PageRow, viewport: keyof typeof VIEWPORTS, dir: string, opts: { gapMs: number; maxStops: number; ua: string }): Promise<ResultRow> {
   const started = Date.now();
@@ -134,6 +131,8 @@ async function runOne(browser: Browser, row: PageRow, viewport: keyof typeof VIE
     // The page navigated during the walk if the kept elements are gone; then nothing can be compared.
     const axeLost = axeNodes.length > 0 && rel.axeFound.length === 0;
     await writeFile(join(dir, 'matches.json'), JSON.stringify({ axeNodes: axeNodes.length, axeFound: rel.axeFound.filter(Boolean).length, axeLost, verdicts, matches }, null, 2));
+    // Last: it scrolls the page and draws an outline into it.
+    await writeFile(join(dir, 'evidence.json'), JSON.stringify(await collectEvidence(page, walk.issues, dir), null, 2));
     const errors = walk.issues.filter((i) => i.level === 'error').length;
     const kinds = new Map<string, number>();
     for (const i of walk.issues) kinds.set(i.kind, (kinds.get(i.kind) ?? 0) + 1);
@@ -194,6 +193,7 @@ async function main() {
       for (const v of viewports) {
         const dir = join(root, slug(row.sample), slug(row.site), `${slug(row.kind)}-${v}`);
         const r = await runOne(browser, row, v, dir, { gapMs: Number(values.gap) * 1000, maxStops: Number(values.max), ua });
+        r.dir = relative(root, dir); // so the run folder can be moved
         await appendFile(results, COLUMNS.map((c) => csvCell(r[c])).join(',') + '\n');
         console.log(`${n + 1}/${rows.length} ${v.padEnd(7)} ${r.status.padEnd(7)} ${r.errors === '' ? '' : `${Number(r.errors) + Number(r.warnings)} findings, axe also caught ${Number(r.caught) + Number(r.caught_nearby)}, missed ${r.missed}`} ${row.url}${r.note ? ` (${r.note})` : ''}`);
       }

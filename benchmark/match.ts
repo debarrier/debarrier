@@ -119,6 +119,36 @@ const PAGE_JS = String.raw`(function (arg) {
     while (cur && cur !== outer) { cur = cur.parentElement || (cur.parentNode && cur.parentNode.host) || null; n++; }
     return cur ? n : -1;
   }
+  if (arg.step === 'html') {
+    return arg.selectors.map(function (sel) {
+      var els = sel ? dbElements(document, sel.split(' > ')) : [];
+      return { found: els.length, html: els.length === 1 ? els[0].outerHTML.slice(0, 600) : '' };
+    });
+  }
+  if (arg.step === 'hide') {
+    var old = document.getElementById('__dbMark');
+    if (old) old.remove();
+    return null;
+  }
+  if (arg.step === 'focus') {
+    var fe = dbElements(document, arg.selector.split(' > '));
+    if (fe.length !== 1 || typeof fe[0].focus !== 'function') return false;
+    fe[0].focus();
+    return document.activeElement === fe[0] || (fe[0].shadowRoot && fe[0].shadowRoot.activeElement === fe[0]) || fe[0].contains(document.activeElement);
+  }
+  if (arg.step === 'show') {
+    var els = dbElements(document, arg.selector.split(' > '));
+    if (els.length !== 1) return null;
+    els[0].scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    var r = els[0].getBoundingClientRect();
+    if (r.width < 1 || r.height < 1 || r.right < 0 || r.bottom < 0 || r.left > innerWidth || r.top > innerHeight) return null;
+    var mark = document.createElement('div');
+    mark.id = '__dbMark';
+    mark.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483647;box-sizing:border-box;border:3px solid #e0008a;border-radius:3px;'
+      + 'left:' + (r.left - 5) + 'px;top:' + (r.top - 5) + 'px;width:' + (r.width + 10) + 'px;height:' + (r.height + 10) + 'px';
+    document.body.appendChild(mark);
+    return { x: r.left, y: r.top, width: r.width, height: r.height };
+  }
   if (arg.step === 'axe') {
     w.__dbAxe = arg.targets.map(axeElement);
     return w.__dbAxe.map(function (e) { return !!e; });
@@ -150,4 +180,55 @@ export async function keepAxeElements(page: Page, axe: AxeNode[]): Promise<boole
 /** After the walk: compare each finding's element with the kept axe elements. */
 export async function relate(page: Page, issues: Issue[]): Promise<Relations> {
   return page.evaluate(`${PAGE_JS}(${JSON.stringify({ step: 'relate', selectors: issues.map((i) => i.selector ?? '') })})`);
+}
+
+export interface Evidence {
+  issue: number;
+  /** The element's HTML, cut at 600 characters; empty when its selector does not pick out one element. */
+  html: string;
+  /** For findings without a screenshot of their own: the element outlined, with the area around it. */
+  shot?: string;
+  /** For focus off screen: the screen as it looks while the element has focus. */
+  view?: string;
+}
+
+/**
+ * After matching (it changes the page): the HTML of each finding's element, and for findings without a
+ * screenshot, a picture of the element outlined in magenta. Elements off the page get no picture.
+ */
+export async function collectEvidence(page: Page, issues: Issue[], dir: string): Promise<Evidence[]> {
+  const run = (arg: object) => page.evaluate(`${PAGE_JS}(${JSON.stringify(arg)})`);
+  const html = (await run({ step: 'html', selectors: issues.map((i) => i.selector ?? '') })) as { found: number; html: string }[];
+  const out: Evidence[] = [];
+  for (const [i, issue] of issues.entries()) {
+    const ev: Evidence = { issue: i, html: html[i].html };
+    if (issue.kind === 'focus-off-screen' && issue.selector && html[i].found === 1) {
+      await page.evaluate('window.scrollTo(0, 0)');
+      if (await run({ step: 'focus', selector: issue.selector })) {
+        await page.waitForTimeout(300);
+        ev.view = `card-${String(i).padStart(3, '0')}-view.png`;
+        await page.screenshot({ path: `${dir}/${ev.view}`, animations: 'disabled', caret: 'hide' });
+      }
+      out.push(ev);
+      continue;
+    }
+    if (!issue.screenshot && issue.selector && html[i].found === 1) {
+      const r = (await run({ step: 'show', selector: issue.selector })) as { x: number; y: number; width: number; height: number } | null;
+      const vp = page.viewportSize();
+      if (r && vp) {
+        const pad = 48;
+        const x = Math.max(0, Math.floor(r.x - pad));
+        const y = Math.max(0, Math.floor(r.y - pad));
+        const width = Math.min(vp.width - x, Math.ceil(r.width + pad * 2));
+        const height = Math.min(vp.height - y, Math.ceil(r.height + pad * 2));
+        if (width > 2 && height > 2) {
+          ev.shot = `card-${String(i).padStart(3, '0')}.png`;
+          await page.screenshot({ path: `${dir}/${ev.shot}`, clip: { x, y, width, height }, animations: 'disabled', caret: 'hide' });
+        }
+      }
+      await run({ step: 'hide' });
+    }
+    out.push(ev);
+  }
+  return out;
 }

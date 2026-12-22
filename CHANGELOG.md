@@ -4,6 +4,8 @@
 
 - "Not reachable" findings name the element with a CSS selector, like the other findings.
 - A selector that six steps do not pin to one element is made longer until it does.
+- Focus findings in the HTML report show the element without focus next to the one with focus,
+  so a weak or missing indicator can be seen by comparing them. `report.json` names both files.
 
 ## 0.5.3 (2026-12-21)
 

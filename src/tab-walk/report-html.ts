@@ -46,6 +46,8 @@ code{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:v
 figure{margin:4px 0 0}
 figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
 figcaption{font-size:13px;color:var(--muted)}
+.pair{display:flex;flex-wrap:wrap;gap:12px}
+.pair figure{min-width:0}
 .table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -75,6 +77,12 @@ export async function toHtml(
       const img = await readImage(i.screenshot);
       if (img) {
         figure = `<figure><img src="data:image/png;base64,${img.toString('base64')}" alt="Screenshot of the element with focus"><figcaption>The element with focus, with 8px around it${i.stop !== undefined ? `, stop ${i.stop}` : ''}.</figcaption></figure>`;
+      }
+    }
+    if (figure && i.screenshotUnfocused) {
+      const img = await readImage(i.screenshotUnfocused);
+      if (img) {
+        figure = `<div class="pair">${figure}<figure><img src="data:image/png;base64,${img.toString('base64')}" alt="Screenshot of the same element without focus"><figcaption>The same element without focus, to compare.</figcaption></figure></div>`;
       }
     }
     issues.push(`<li class="issue" id="issue-${n + 1}">

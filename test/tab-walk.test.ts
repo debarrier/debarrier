@@ -114,7 +114,8 @@ test('HTML report: lists every issue with its screenshot, and passes tab-walk it
   const r = await walk('examples/demo-site/index.html', dir);
   const html = await toHtml(r, readFrom(dir), { version: 'test' });
   assert.equal(html.match(/<li class="issue"/g)?.length, r.issues.length);
-  assert.equal(html.match(/<img src="data:image\/png;base64,/g)?.length, r.issues.filter((i) => i.screenshot).length);
+  // focus findings show the element with and without focus
+  assert.equal(html.match(/<img src="data:image\/png;base64,/g)?.length, r.issues.filter((i) => i.screenshot).length + r.issues.filter((i) => i.screenshotUnfocused).length);
   assert.ok(!html.includes('<script'));
   const file = join(dir, 'report.html');
   await writeFile(file, html);
