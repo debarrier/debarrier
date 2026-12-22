@@ -3,6 +3,40 @@
 Scripts for measuring how often keyboard barriers occur on public pages, and how accurate
 debarrier is. Method and rules for visitors: [debarrier.dev/benchmark](https://debarrier.dev/benchmark).
 
+## Choosing the sites
+
+The sites come from public lists, drawn at random with a recorded seed. `sources.ts` turns each list
+into the same CSV (`platform,name,url,detail,source,read_on`):
+
+| Platform | List | How it is read |
+| --- | --- | --- |
+| `vufind` | [VuFind installations](https://vufind.org/wiki/community:installations), US rows | save the page from a browser, then `sources.ts vufind page.html` |
+| `dspace` | [DSpace registry](https://dspace.org/registry/) searched for "United States", public sites | save each results page from a browser, then `sources.ts dspace p1.html p2.html …` |
+| `ojs` | the PKP Beacon data on Harvard Dataverse | not built yet |
+| `uswds` | [GSA Site Scanning](https://digital.gov/guides/site-scanning/), live filtered snapshot: a USWDS score of 50 or more, a version it could read, and 10,000 or more visits | `sources.ts uswds site-scanning-live-filtered-latest.csv` |
+| `state` | each state's "State government website" on [USA.gov](https://www.usa.gov/state-governments) | `sources.ts state` reads USA.gov itself |
+| `ckan` | US public portals confirmed on 2026-12-21 | `sources.ts ckan` keeps those whose home page still carries CKAN's generator tag |
+
+VuFind's wiki and the DSpace registry answer only a browser. Keep every saved page and downloaded
+file with the dataset, so the lists can be checked.
+
+```sh
+npx tsx benchmark/sample.ts --sources benchmark-sources --seed 2027 --out benchmark-samples/2027
+```
+
+For each platform the list is shuffled with the seed and read in order until the platform has its
+number of sites (`TAKE` in `sample.ts`). A site is taken when robots.txt lets us in, its home page
+answers an ordinary browser, and the page still shows signs of the platform; otherwise it is skipped,
+with the reason, and the next one is tried. On each site taken it uses the site's own search box once,
+like a visitor (for `--query`, default "water"), and keeps the results page and, for catalogues,
+repositories and portals, the first record in them. A search that robots.txt disallows, that answers
+with an error or a bot check, or that finds no record, gives no results page; the record is then the
+first one linked from the home page, and `draw.csv` says so. A site in `<sources>/exclude.txt` (one host name
+per line) is skipped but keeps its place, so an opt-out does not change which other sites are drawn.
+
+It writes `pages.csv` for the runner, `draw.csv` with every site tried and why it was taken or
+skipped, and `draw.json` with the seed, the query, the counts and a SHA-256 hash of each list.
+
 ## Run
 
 ```sh
@@ -82,11 +116,13 @@ prints how often they agree, Cohen's kappa, and every card where they differ, to
 
 ## Rules the runner keeps
 
-- It reads robots.txt and skips pages it disallows for `debarrier-benchmark` or `*`. If robots.txt
-  cannot be read (anything but a file or 404/410), the whole site is skipped.
+- It reads robots.txt, asking for it with the same user agent as the pages, and skips pages it
+  disallows for `debarrier-benchmark` or `*`. If robots.txt cannot be read (anything but a file or
+  404/410), the whole site is skipped.
 - At most one visit per site every 10 seconds.
 - Its user agent is Chromium's own, followed by `debarrier-benchmark (+https://debarrier.dev/benchmark)`.
 - A page answered by a bot check or an error is recorded as `blocked`, with a screenshot. The runner
   does not try to get past it.
 - It only loads pages and presses Tab, Shift+Tab and arrow keys. It does not sign in, submit forms or
-  follow links.
+  follow links. The one form used is each site's search box, once, by `sample.ts` when the sites are
+  drawn; a search that would load a page robots.txt disallows is stopped before the request goes out.

@@ -13,15 +13,13 @@ import { pathToFileURL } from 'node:url';
 import { chromium, type Browser } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
 import { tabWalk, type WalkResult } from '../dist/tab-walk/walk.js';
-import { allowed, robotsFromResponse } from './robots.ts';
+import { AGENT, BLOCK_TITLES, politeWait, robotsCheck, useAgent } from './polite.ts';
 import { csvCell } from './csv.ts';
 import { collectEvidence, countVerdicts, keepAxeElements, matchIssues, relate, type AxeNode } from './match.ts';
 
-export const AGENT = 'debarrier-benchmark (+https://debarrier.dev/benchmark)';
+export { AGENT };
 const VIEWPORTS = { desktop: { width: 1280, height: 900 }, phone: { width: 390, height: 844 } } as const;
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-// Page titles that mean a bot check or an error page answered instead of the site.
-const BLOCK_TITLES = /just a moment|attention required|access denied|verifying|are you a robot|captcha|request rejected|forbidden/i;
 
 export interface PageRow {
   sample: string;
@@ -43,39 +41,6 @@ export function readPages(csv: string): PageRow[] {
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'page';
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-const robotsCache = new Map<string, ReturnType<typeof robotsFromResponse>>();
-/** Whether robots.txt lets us load this page; a reason when it does not. */
-async function robotsCheck(url: string): Promise<{ ok: boolean; note: string }> {
-  const u = new URL(url);
-  if (!/^https?:$/.test(u.protocol)) return { ok: true, note: '' };
-  if (!robotsCache.has(u.origin)) {
-    let status: number | null = null;
-    let text = '';
-    try {
-      const r = await fetch(`${u.origin}/robots.txt`, { headers: { 'user-agent': AGENT }, signal: AbortSignal.timeout(15000) });
-      status = r.status;
-      text = await r.text();
-    } catch {
-      status = null;
-    }
-    robotsCache.set(u.origin, robotsFromResponse(status, text, AGENT));
-  }
-  const rules = robotsCache.get(u.origin)!;
-  if (rules === 'none') return { ok: true, note: '' };
-  if (rules === 'unreadable') return { ok: false, note: 'robots.txt could not be read, so the site is skipped' };
-  return allowed(rules, u.pathname + u.search) ? { ok: true, note: '' } : { ok: false, note: 'robots.txt disallows this page' };
-}
-
-const lastVisit = new Map<string, number>();
-async function politeWait(url: string, gapMs: number) {
-  const host = new URL(url).host;
-  const wait = (lastVisit.get(host) ?? 0) + gapMs - Date.now();
-  if (wait > 0) await sleep(wait);
-  lastVisit.set(host, Date.now());
-}
-
 type Status = 'ok' | 'robots' | 'blocked' | 'error';
 interface ResultRow {
   sample: string; platform: string; site: string; kind: string; url: string; viewport: string;
@@ -180,6 +145,7 @@ async function main() {
   const probe = await browser.newPage();
   const ua = `${await probe.evaluate(() => navigator.userAgent)} ${AGENT}`;
   await probe.close();
+  useAgent(ua);
   const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   await writeFile(join(root, 'run.json'), JSON.stringify({
     started: new Date().toISOString(), debarrier: pkg.version, chromium: browser.version(), channel: 'chromium', headless: values.headless, platform: process.platform, agent: ua,

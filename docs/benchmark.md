@@ -10,8 +10,11 @@ The browser loads one page, waits for it to finish loading, and presses Tab, Shi
 keys, the way a keyboard user moves through it. It takes screenshots of the focused elements and runs
 [axe-core](https://github.com/dequelabs/axe-core) on the same page.
 
-It does not sign in, submit forms, follow links or load more than the page it was given. Each page is
-visited at desktop and phone size, and again on another day to see how much the results vary.
+To choose a site's pages, it loads the home page once and makes one ordinary search with the site's
+own search box (for the word "water"). The results page, and the first record in it, become pages to
+test. Apart from that one search it does not sign in, submit forms, follow links or load more than
+the page it was given. Each page is visited at desktop and phone size, and again on another day to
+see how much the results vary.
 
 ## Rules
 
